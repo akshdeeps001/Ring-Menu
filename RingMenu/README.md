@@ -30,6 +30,12 @@ and `icon` can be `glyph:E710` (a code from Segoe Fluent Icons) or `letters:PL`.
 
 Typed text is stored unencrypted, so don't use it for passwords.
 
+## Updates
+
+Once a day the app asks https://ring-menu.vercel.app whether there is a newer version. In Settings you choose what happens then:
+**Automatic** installs it while you're away from the PC, **Tell me first** only shows a notice, and **Off** never looks.
+Every update is signed, and the app refuses one that isn't. If a new version doesn't start on your PC, the one you had comes back.
+
 ## Files
 
 - `shortcuts.json`: your rings and settings. If it sits next to the exe, everything stays in that folder and you can move it as one thing.

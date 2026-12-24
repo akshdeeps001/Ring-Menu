@@ -1,11 +1,13 @@
 // node tools/build-site.mjs   writes website/index.html. Run it again whenever the exe changes: the page prints its size and SHA-256.
 import fs from 'node:fs'; import '../website/ring.js'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+const shot = fs.readFileSync(new URL('../website/media/settings.png', import.meta.url)), version = JSON.parse(fs.readFileSync(new URL('../website/update.json', import.meta.url), 'utf8')).version;
 const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = 'https://ring-menu.vercel.app/', exe = fs.readFileSync(root + 'download/RingMenu.exe'), sha = crypto.createHash('sha256').update(exe).digest('hex'), kb = Math.round(exe.length / 1024);
 const mark = (s) => `<svg viewBox="-160 -160 320 320" width="${s}" height="${s}" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<path d="${R.slice(0, 0, i, 8, 150, 66, 8, 18)}" fill="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke-width="16" stroke-linejoin="round"/>`).join('')}</svg>`;
 const holds = [['App, file or folder', 'windows', 'Drop it on the ring, or pick it from a list.'], ['Website', 'globe', 'Paste an address. The site’s icon comes with it.'], ['Another ring', 'ring', 'Rest on the slice and a second ring opens around your pointer.'], ['Several things at once', 'layers', 'One slice for everything you open each morning.'], ['Key press', 'keyboard', 'Ctrl + Shift + T, or any other combination.'], ['Typed text', 'text', 'An address or a reply, typed where you were writing.'], ['Open windows, recent files', 'recent', 'Rings that fill themselves.']];
 const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${R.icons[n]}"/></svg>`;
 const qa = [['Will middle click still work?', 'Yes. Quick middle clicks and drags still reach your other apps. Only holding the button still opens the ring, and you can switch to a side button, Ctrl + right-click, or the keyboard.'],
-  ['What leaves my PC?', 'Your rings and settings stay in a file on your PC. The app goes online for one thing: fetching the icon of a website you add.'],
+  ['What leaves my PC?', 'Your rings and settings stay in a file on your PC. The app goes online for two things: fetching the icon of a website you add, and asking this site once a day whether there is a new version. You can turn the second one off.'],
+  ['How do I get updates?', 'They install themselves while you’re away from the PC, and your rings stay as they are. If you’d rather decide each time, choose Tell me first in Settings.'],
   ['How do I remove it?', 'Turn off Start with Windows in Settings, quit from the tray icon and delete RingMenu.exe. Your settings are in %LOCALAPPDATA%\\RingMenu; delete that folder too.'],
   ['Anything it can’t do?', 'It can’t press keys in apps that run as administrator. Typed text is saved unencrypted, so keep passwords out of it.']];
 // Letters that can turn up one by one; screen readers get the plain words.
@@ -124,7 +126,7 @@ const html = `<!DOCTYPE html>
     ${spot('yours')}
   </div>
   <div class="wrap">
-    <figure class="shot"><img data-rise src="media/settings.png" width="1482" height="990" loading="lazy" alt="The Ring Menu window. A ring of eight shortcuts on the left; on the right, settings for the mouse button, keyboard shortcut, theme, ring size and highlight colour."><figcaption>Every ring and setting lives in this one window.</figcaption></figure>
+    <figure class="shot"><img data-rise src="media/settings.png" width="${shot.readUInt32BE(16)}" height="${shot.readUInt32BE(20)}" loading="lazy" alt="The Ring Menu window. A ring of eight shortcuts on the left; on the right, settings for the mouse button, keyboard shortcut, theme, ring size, highlight colour and updates."><figcaption>Every ring and setting lives in this one window.</figcaption></figure>
   </div>
 </section>
 
@@ -145,7 +147,7 @@ const html = `<!DOCTYPE html>
     <a class="key key--main" href="download/RingMenu.exe" download>Download RingMenu.exe</a>
     <dl class="facts">
       <div><dt>Price</dt><dd>Free</dd></div>
-      <div><dt>Size</dt><dd>${kb} KB</dd></div>
+      <div><dt>Version</dt><dd>${version}, ${kb} KB</dd></div>
       <div class="wide"><dt>Runs on</dt><dd>Windows 11, and Windows 10 with .NET Framework 4.8</dd></div>
       <div class="wide"><dt>First start</dt><dd>The app isn’t code-signed yet, so Windows may show a “Windows protected your PC” notice. Check that the SHA-256 matches your file before you choose to run it.</dd></div>
       <div class="wide"><dt>SHA-256</dt><dd class="sum">${sha}</dd></div>

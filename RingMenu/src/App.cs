@@ -12,7 +12,7 @@ using WF = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ring Menu")]
 [assembly: AssemblyProduct("Ring Menu")]
-[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace RingMenu
@@ -29,20 +29,27 @@ namespace RingMenu
         MouseTrigger mouse;
         Editor editor;
         WF.NotifyIcon tray;
+        Action balloonClick;
+        public Updater Updates;
+        public Release RestartInto;      // set when an update is in place and only waits for this process to go
 
         [STAThread]
         static void Main()
         {
-            bool first;
-            using (Mutex one = new Mutex(true, @"Local\RingMenu.Running", out first))
+            using (Mutex one = new Mutex(false, @"Local\RingMenu.Running"))
             using (EventWaitHandle wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\RingMenu.OpenEditor"))
             {
+                bool first;
+                try { first = one.WaitOne(Updater.TakingOver ? 15000 : 0); }
+                catch (AbandonedMutexException) { first = true; }   // the last one ended without letting go
                 if (!first) { wake.Set(); return; }   // already running: show its editor instead
                 App app = new App();
                 app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-                ThreadPool.RegisterWaitForSingleObject(wake, delegate { app.Dispatcher.BeginInvoke((Action)delegate { app.ShowEditor(null); }); }, null, -1, false);
+                RegisteredWaitHandle waiting = ThreadPool.RegisterWaitForSingleObject(wake, delegate { app.Dispatcher.BeginInvoke((Action)delegate { app.ShowEditor(null); }); }, null, -1, false);
                 app.Run();
-                GC.KeepAlive(one);
+                waiting.Unregister(null);
+                one.ReleaseMutex();
+                if (app.RestartInto != null) Updater.HandOver(app.RestartInto);
             }
         }
 
@@ -58,6 +65,7 @@ namespace RingMenu
             messages.AddHook(OnMessage);
             ring = new RingWindow(this);
             mouse = new MouseTrigger(Config.Mouse, MousePressed, delegate(int delta) { Dispatcher.BeginInvoke(DispatcherPriority.Send, (Action)delegate { ring.Scroll(delta); }); });
+            Updates = new Updater(this);
             BuildTray();
             ResumeHotkey();
             // If the folder was moved, keep the startup entry pointing at this copy.
@@ -67,6 +75,8 @@ namespace RingMenu
             if (problem != null) Notify(problem);
             if (!HotkeyActive) { Notify(Config.HotkeyText + " is used by another app. Pick another hotkey in Settings."); ShowEditor(null); }
             else if (firstRun) ShowEditor(null);
+            Updates.Arrived();
+            Updates.Start();
         }
         static void Preload(List<Shortcut> items)
         {
@@ -163,6 +173,9 @@ namespace RingMenu
             editor.Window.Activate();
             if (select != null) editor.Reveal(select);
         }
+        public void ShowSettings() { ShowEditor(null); editor.ShowSettings(true); }
+        /// Nobody is choosing or editing anything right now.
+        public bool Quiet { get { return !ring.IsOpen && editor == null; } }
 
         // ---- Tray ----
 
@@ -176,18 +189,23 @@ namespace RingMenu
             WF.ToolStripMenuItem auto = new WF.ToolStripMenuItem("Start with Windows");
             auto.Click += delegate { StartsWithWindows = !StartsWithWindows; };
             menu.Items.Add(auto);
+            WF.ToolStripMenuItem update = new WF.ToolStripMenuItem();
+            update.Click += delegate { ShowSettings(); if (Updates.Found == null) Updates.Check(true); };
+            menu.Items.Add(update);
             menu.Items.Add(new WF.ToolStripSeparator());
             menu.Items.Add("Quit", null, delegate { Quit(); });
-            menu.Opening += delegate { auto.Checked = StartsWithWindows; };
+            menu.Opening += delegate { auto.Checked = StartsWithWindows; update.Text = Updates.Found == null ? "Check for updates" : "Update to version " + Updates.Found.Version; };
             tray.ContextMenuStrip = menu;
             tray.MouseClick += delegate(object s, WF.MouseEventArgs e) { if (e.Button == WF.MouseButtons.Left) ShowEditor(null); };
+            tray.BalloonTipClicked += delegate { if (balloonClick != null) balloonClick(); };
             tray.Visible = true;
             UpdateTrayText();
         }
         void UpdateTrayText() { if (tray != null) tray.Text = "Ring Menu (" + Config.HotkeyText + ")"; }
-        void Notify(string text) { tray.ShowBalloonTip(5000, "Ring Menu", text, WF.ToolTipIcon.None); }
+        void Notify(string text) { Notify(text, null); }
+        public void Notify(string text, Action click) { balloonClick = click; tray.ShowBalloonTip(5000, "Ring Menu", text, WF.ToolTipIcon.None); }
 
-        void Quit()
+        public void Quit()
         {
             Quitting = true;
             if (editor != null) editor.Window.Close();

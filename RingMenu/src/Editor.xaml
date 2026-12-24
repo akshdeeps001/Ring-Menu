@@ -251,6 +251,14 @@
           <TextBlock Style="{StaticResource Label}" Text="Highlight colour"/>
           <WrapPanel x:Name="AccentColors"/>
           <CheckBox x:Name="Startup" Content="Start with Windows" Margin="0,14,0,0" HorizontalAlignment="Left"/>
+          <TextBlock Style="{StaticResource Label}" Text="Updates"/>
+          <WrapPanel x:Name="UpdateModes">
+            <RadioButton x:Name="UpdatesAuto" GroupName="Updates" Tag="auto" Content="Automatic" Margin="0,0,6,6"/>
+            <RadioButton x:Name="UpdatesAsk" GroupName="Updates" Tag="ask" Content="Tell me first" Margin="0,0,6,6"/>
+            <RadioButton x:Name="UpdatesOff" GroupName="Updates" Tag="off" Content="Off" Margin="0,0,6,6"/>
+          </WrapPanel>
+          <TextBlock x:Name="UpdateNote" Foreground="{DynamicResource Dim}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,8" AutomationProperties.LiveSetting="Polite"/>
+          <Button x:Name="CheckUpdates" HorizontalAlignment="Left"/>
           <Button x:Name="SettingsDone" Content="Done" HorizontalAlignment="Left" Margin="0,22,0,0"/>
         </StackPanel>
       </ScrollViewer>
@@ -259,6 +267,7 @@
     <Border Grid.Row="1" Grid.ColumnSpan="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Edge}" Padding="28,12">
       <DockPanel>
         <Button x:Name="SettingsButton" DockPanel.Dock="Right" Content="Settings"/>
+        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Margin="0,0,8,0" Visibility="Collapsed"/>
         <TextBlock x:Name="HowTo" VerticalAlignment="Center" Foreground="{DynamicResource Dim}" TextWrapping="Wrap" Margin="0,0,16,0"/>
       </DockPanel>
     </Border>

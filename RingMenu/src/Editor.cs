@@ -97,7 +97,8 @@ namespace RingMenu
             };
             Icons.Changed += iconReady;
             win.Closing += delegate { Commit(); };
-            win.Closed += delegate { Icons.Changed -= iconReady; app.ResumeHotkey(); };
+            app.Updates.Changed += ShowUpdates;
+            win.Closed += delegate { Icons.Changed -= iconReady; app.Updates.Changed -= ShowUpdates; app.ResumeHotkey(); };
 
             path.Push(new Level { Items = app.Config.Items, Title = "My ring" });
             ShowRing();
@@ -615,10 +616,12 @@ namespace RingMenu
         {
             Find<Button>("SettingsButton").Click += delegate
             {
-                if (settingsPanel.IsVisible) { Select(-1); return; }
-                Select(-1);
-                ShowPanel(settingsPanel);
+                if (settingsPanel.IsVisible) Select(-1); else ShowSettings(false);
             };
+            Choices("UpdateModes", app.Config.Updates, delegate(string v) { app.Config.Updates = v; app.Save(); if (v != Updater.Off) app.Updates.Check(true); });
+            Find<Button>("CheckUpdates").Click += delegate { if (app.Updates.Found == null) app.Updates.Check(true); else app.Updates.UpdateNow(); };
+            Find<Button>("UpdateButton").Click += delegate { ShowSettings(true); };
+            ShowUpdates();
             Find<Button>("SettingsDone").Click += delegate { Select(-1); };
             Choices("MouseModes", app.Config.Mouse, delegate(string v) { app.SetMouse(v); ShowHowTo(); });
             Choices("Themes", app.Config.Theme, delegate(string v) { app.Config.Theme = v; app.Save(); ApplyTheme(); });
@@ -633,6 +636,23 @@ namespace RingMenu
 
             startup.IsChecked = app.StartsWithWindows;
             startup.Click += delegate { app.StartsWithWindows = startup.IsChecked == true; startup.IsChecked = app.StartsWithWindows; };
+        }
+        public void ShowSettings(bool updates)
+        {
+            Select(-1);
+            ShowPanel(settingsPanel);
+            win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, (Action)delegate
+            { if (updates) ((ScrollViewer)settingsPanel).ScrollToEnd(); else ((ScrollViewer)settingsPanel).ScrollToTop(); });
+        }
+        void ShowUpdates()
+        {
+            Release r = app.Updates.Found;
+            string now = "You have version " + Updater.Short(Updater.Current) + ".";
+            Find<TextBlock>("UpdateNote").Text = r == null ? (now + " " + app.Updates.Status).Trim() : app.Updates.Status + (r.News == "" ? "" : "\n" + r.News);
+            Find<Button>("CheckUpdates").Content = r == null ? "Check for updates" : "Update now";
+            Button b = Find<Button>("UpdateButton");
+            b.Content = r == null ? null : "Update to " + r.Version;
+            b.Visibility = If(r != null);
         }
         void Choices(string panel, string current, Action<string> chosen)
         {

@@ -4,3 +4,7 @@ RingMenu/icons/
 # Working files
 launch-video/parts/
 .claude/
+# Left for a moment by an update
+RingMenu/RingMenu.exe.old
+RingMenu/RingMenu.exe.new
+*.pem

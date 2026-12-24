@@ -331,6 +331,8 @@ namespace RingMenu
         [DataMember(Name = "accent", Order = 5, EmitDefaultValue = false)] public string Accent;    // null follows Windows
         [DataMember(Name = "shortcuts", Order = 6)] public List<Shortcut> Items = new List<Shortcut>();
         [DataMember(Name = "appRings", Order = 7)] public List<AppRing> AppRings = new List<AppRing>();
+        [DataMember(Name = "updates", Order = 8)] public string Updates = Updater.Auto;
+        [DataMember(Name = "skipUpdate", Order = 9, EmitDefaultValue = false)] public string SkipUpdate;    // a version that wouldn't start on this PC
 
         // Normally the user's own folder, so a downloaded exe never drops files beside itself.
         // A shortcuts.json already next to the exe makes that folder portable: everything stays in it.
@@ -344,7 +346,7 @@ namespace RingMenu
             Directory.CreateDirectory(mine);
             return mine;
         }
-        static bool CanWrite(string folder)
+        public static bool CanWrite(string folder)
         {
             try
             {
@@ -401,6 +403,7 @@ namespace RingMenu
                     if (!MouseTrigger.Modes.Contains(c.Mouse)) c.Mouse = MouseTrigger.Middle;
                     if (!Themes.Contains(c.Theme)) c.Theme = "auto";
                     if (!Sizes.Contains(c.Size)) c.Size = "medium";
+                    if (!Updater.Modes.Contains(c.Updates)) c.Updates = Updater.Auto;
                     c.Items = Shortcut.Clean(c.Items, 0);
                     c.AppRings = c.AppRings ?? new List<AppRing>();
                     c.AppRings.RemoveAll(delegate(AppRing r) { return r == null || string.IsNullOrEmpty(r.App); });

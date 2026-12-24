@@ -21,7 +21,9 @@ The app keeps your shortcuts in `shortcuts.json` and `icons/` next to the exe or
 
 ## After changing the app
 
-1. Quit Ring Menu from its tray icon and run `RingMenu\build.cmd`.
-2. Copy `RingMenu\RingMenu.exe` to `website\download\`.
-3. Run `node tools/build-site.mjs`, then `node tools/check.mjs page`.
-4. Commit and push.
+1. Raise `AssemblyVersion` in `RingMenu/src/App.cs`, quit Ring Menu from its tray icon and run `RingMenu\build.cmd`.
+2. Run `node tools/release.mjs "What is new"`. It copies the exe to the site, signs it and writes `website/update.json`.
+3. Run `node tools/check.mjs page`.
+4. Commit and push. Copies from version 2.3 on find the update within a day.
+
+Signing needs the private key in `.ring-menu\signing-key.pem` in the maker's user folder. It is not in this repository; keep a backup.
