@@ -61,6 +61,9 @@
     search: 'M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM21 21l-4.35-4.35',
     reload: 'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5',
     palette: 'M12 3v18M3 12h18M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+    filter: 'M3 4h18l-7 9v5l-4 3v-8Z', pen: 'M4 20h4L20 8l-4-4L4 16Z', save: 'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 3v5h8V3M7 21v-7h10v7', grid: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM3 9h18M3 15h18M9 3v18M15 3v18',
+    down: 'M12 4v16M5 13l7 7 7-7', up: 'M12 21V8M6 14l6-6 6 6M4 3h16', trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', brace: 'M8 3c-3 0-3 2-3 4s0 4-3 5c3 1 3 3 3 5s0 4 3 4M16 3c3 0 3 2 3 4s0 4 3 5c-3 1-3 3-3 5s0 4-3 4', out: 'M7 17 17 7M9 7h8v8', square: 'M4 4h16v16H4Z', tune: 'M3 8h9M18 8h3M3 16h3M12 16h9M18 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM12 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+    dot: 'M0 0',
     help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
   };
 
@@ -72,6 +75,7 @@
   const light = { slice: '#fbfbfc', center: '#fdfdfe', edge: '#cdd0d6', text: '#1b1d21', dim: '#5d626b', accent: '#fcba3c' };
 
   function icon(ctx, name, x, y, size, color, weight = 1.8) {
+    if (name.startsWith('L:')) { ctx.save(); ctx.fillStyle = color; ctx.font = `600 ${size * (name.length > 4 ? 0.5 : 0.75)}px "Host Grotesk", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name.slice(2), x, y); ctx.restore(); return; }
     const p = icons[name]; if (!p) return;
     ctx.save(); ctx.translate(x - size / 2, y - size / 2); ctx.scale(size / 24, size / 24);
     ctx.strokeStyle = color; ctx.lineWidth = weight; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(new Path2D(p)); ctx.restore();

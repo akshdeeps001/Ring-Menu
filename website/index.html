@@ -10,89 +10,119 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ring-menu.vercel.app/media/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f1215">
+<meta name="theme-color" content="#08090b">
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Atkinson+Hyperlegible+Mono&display=swap">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<header class="hero" id="top">
-  <div class="bar"><a class="wordmark" href="#top"><svg viewBox="-160 -160 320 320" width="28" height="28" aria-hidden="true"><path d="M-38.24 -136.75A142 142 0 0 1 38.24 -136.75L11.86 -73.04A74 74 0 0 0 -11.86 -73.04Z" fill="var(--color-muted)" stroke="var(--color-muted)" stroke-width="16" stroke-linejoin="round"/><path d="M69.66 -123.74A142 142 0 0 1 123.74 -69.66L60.03 -43.27A74 74 0 0 0 43.27 -60.03Z" fill="var(--color-accent)" stroke="var(--color-accent)" stroke-width="16" stroke-linejoin="round"/><path d="M136.75 -38.24A142 142 0 0 1 136.75 38.24L73.04 11.86A74 74 0 0 0 73.04 -11.86Z" fill="var(--color-muted)" stroke="var(--color-muted)" stroke-width="16" stroke-linejoin="round"/><path d="M123.74 69.66A142 142 0 0 1 69.66 123.74L43.27 60.03A74 74 0 0 0 60.03 43.27Z" fill="var(--color-muted)" stroke="var(--color-muted)" stroke-width="16" stroke-linejoin="round"/><path d="M38.24 136.75A142 142 0 0 1 -38.24 136.75L-11.86 73.04A74 74 0 0 0 11.86 73.04Z" fill="var(--color-muted)" stroke="var(--color-muted)" stroke-width="16" stroke-linejoin="round"/><path d="M-69.66 123.74A142 142 0 0 1 -123.74 69.66L-60.03 43.27A74 74 0 0 0 -43.27 60.03Z" fill="var(--color-muted)" stroke="var(--color-muted)" stroke-width="16" stroke-linejoin="round"/><path d="M-136.75 38.24A142 142 0 0 1 -136.75 -38.24L-73.04 -11.86A74 74 0 0 0 -73.04 11.86Z" fill="var(--color-muted)" stroke="var(--color-muted)" stroke-width="16" stroke-linejoin="round"/><path d="M-123.74 -69.66A142 142 0 0 1 -69.66 -123.74L-43.27 -60.03A74 74 0 0 0 -60.03 -43.27Z" fill="var(--color-muted)" stroke="var(--color-muted)" stroke-width="16" stroke-linejoin="round"/></svg>Ring Menu</a><a href="#download">Download</a></div>
-  <div class="pitch">
-    <h1>Open anything, right at your pointer</h1>
-    <p class="lead">Hold the middle mouse button, point at a shortcut, let go.</p>
-    <div class="actions"><a class="btn btn--primary" href="download/RingMenu.exe" download>Download for Windows</a><a class="btn" href="#film">Watch the film</a></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="scene hero" id="top">
+  <div class="bar"><a class="wordmark" href="#top"><svg viewBox="-160 -160 320 320" width="30" height="30" aria-hidden="true"><path d="M-38.24 -136.75A142 142 0 0 1 38.24 -136.75L11.86 -73.04A74 74 0 0 0 -11.86 -73.04Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M69.66 -123.74A142 142 0 0 1 123.74 -69.66L60.03 -43.27A74 74 0 0 0 43.27 -60.03Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="16" stroke-linejoin="round"/><path d="M136.75 -38.24A142 142 0 0 1 136.75 38.24L73.04 11.86A74 74 0 0 0 73.04 -11.86Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M123.74 69.66A142 142 0 0 1 69.66 123.74L43.27 60.03A74 74 0 0 0 60.03 43.27Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M38.24 136.75A142 142 0 0 1 -38.24 136.75L-11.86 73.04A74 74 0 0 0 11.86 73.04Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M-69.66 123.74A142 142 0 0 1 -123.74 69.66L-60.03 43.27A74 74 0 0 0 -43.27 60.03Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M-136.75 38.24A142 142 0 0 1 -136.75 -38.24L-73.04 -11.86A74 74 0 0 0 -73.04 11.86Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M-123.74 -69.66A142 142 0 0 1 -69.66 -123.74L-43.27 -60.03A74 74 0 0 0 -60.03 -43.27Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/></svg>Ring Menu</a><a href="#download">Download</a></div>
+  <div class="wrap">
+    <div>
+      <h1 aria-label="Open anything, right at your pointer"><span aria-hidden="true"><span class="word"><span class="ltr" style="--i:0">O</span><span class="ltr" style="--i:1">p</span><span class="ltr" style="--i:2">e</span><span class="ltr" style="--i:3">n</span></span> <span class="word"><span class="ltr" style="--i:4">a</span><span class="ltr" style="--i:5">n</span><span class="ltr" style="--i:6">y</span><span class="ltr" style="--i:7">t</span><span class="ltr" style="--i:8">h</span><span class="ltr" style="--i:9">i</span><span class="ltr" style="--i:10">n</span><span class="ltr" style="--i:11">g</span><span class="ltr" style="--i:12">,</span></span> <span class="word"><span class="ltr" style="--i:13">r</span><span class="ltr" style="--i:14">i</span><span class="ltr" style="--i:15">g</span><span class="ltr" style="--i:16">h</span><span class="ltr" style="--i:17">t</span></span> <span class="word"><span class="ltr" style="--i:18">a</span><span class="ltr" style="--i:19">t</span></span> <span class="word"><span class="ltr" style="--i:20">y</span><span class="ltr" style="--i:21">o</span><span class="ltr" style="--i:22">u</span><span class="ltr" style="--i:23">r</span></span> <span class="word"><span class="ltr" style="--i:24">p</span><span class="ltr" style="--i:25">o</span><span class="ltr" style="--i:26">i</span><span class="ltr" style="--i:27">n</span><span class="ltr" style="--i:28">t</span><span class="ltr" style="--i:29">e</span><span class="ltr" style="--i:30">r</span></span></span></h1>
+      <p class="lead">Hold the middle mouse button, point at a shortcut, let go.</p>
+      <div class="actions"><a class="key key--main" href="download/RingMenu.exe" download>Download for Windows</a><a class="key" href="#film">Watch the film</a></div>
+    </div>
+    <div class="spot" data-spot="hero" aria-hidden="true"><noscript><svg viewBox="-160 -160 320 320" width="420" height="420" aria-hidden="true"><path d="M-38.24 -136.75A142 142 0 0 1 38.24 -136.75L11.86 -73.04A74 74 0 0 0 -11.86 -73.04Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M69.66 -123.74A142 142 0 0 1 123.74 -69.66L60.03 -43.27A74 74 0 0 0 43.27 -60.03Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="16" stroke-linejoin="round"/><path d="M136.75 -38.24A142 142 0 0 1 136.75 38.24L73.04 11.86A74 74 0 0 0 73.04 -11.86Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M123.74 69.66A142 142 0 0 1 69.66 123.74L43.27 60.03A74 74 0 0 0 60.03 43.27Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M38.24 136.75A142 142 0 0 1 -38.24 136.75L-11.86 73.04A74 74 0 0 0 11.86 73.04Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M-69.66 123.74A142 142 0 0 1 -123.74 69.66L-60.03 43.27A74 74 0 0 0 -43.27 60.03Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M-136.75 38.24A142 142 0 0 1 -136.75 -38.24L-73.04 -11.86A74 74 0 0 0 -73.04 11.86Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/><path d="M-123.74 -69.66A142 142 0 0 1 -69.66 -123.74L-43.27 -60.03A74 74 0 0 0 -60.03 -43.27Z" fill="#7d8490" stroke="#7d8490" stroke-width="16" stroke-linejoin="round"/></svg></noscript></div>
   </div>
-  <nav class="wheel" aria-label="On this page">
-    <svg viewBox="-640 -640 1280 1280">
-        <a class="slice" href="#film" aria-label="Watch" style="--px:0.0px;--py:-12.0px"><path class="edge" d="M-205.64 -548.73A586 586 0 0 1 205.64 -548.73L132.11 -371.19A394 394 0 0 0 -132.11 -371.19Z"/><path class="face" d="M-205.64 -548.73A586 586 0 0 1 205.64 -548.73L132.11 -371.19A394 394 0 0 0 -132.11 -371.19Z"/><g class="ico"><path class="icon" transform="translate(-27.6 -531.6) scale(2.3)" d="M6 4l14 8-14 8Z"/></g><text x="0.0" y="-446.0">Watch</text></a>
-        <a class="slice lit" href="#try" aria-label="Try it" style="--px:8.5px;--py:-8.5px"><path class="edge" d="M242.60 -533.42A586 586 0 0 1 533.42 -242.60L355.89 -169.06A394 394 0 0 0 169.06 -355.89Z"/><path class="face" d="M242.60 -533.42A586 586 0 0 1 533.42 -242.60L355.89 -169.06A394 394 0 0 0 169.06 -355.89Z"/><g class="ico"><path class="icon" transform="translate(318.9 -388.1) scale(2.3)" d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></g><text x="346.5" y="-302.5">Try it</text></a>
-        <a class="slice" href="#holds" aria-label="What it holds" style="--px:12.0px;--py:0.0px"><path class="edge" d="M548.73 -205.64A586 586 0 0 1 548.73 205.64L371.19 132.11A394 394 0 0 0 371.19 -132.11Z"/><path class="face" d="M548.73 -205.64A586 586 0 0 1 548.73 205.64L371.19 132.11A394 394 0 0 0 371.19 -132.11Z"/><g class="ico"><path class="icon" transform="translate(462.4 -41.6) scale(2.3)" d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></g><text x="490.0" y="44.0">What it holds</text></a>
-        <g class="slice" aria-hidden="true" style="--px:8.5px;--py:8.5px"><path class="edge" d="M533.42 242.60A586 586 0 0 1 242.60 533.42L169.06 355.89A394 394 0 0 0 355.89 169.06Z"/><path class="face" d="M533.42 242.60A586 586 0 0 1 242.60 533.42L169.06 355.89A394 394 0 0 0 355.89 169.06Z"/><g class="ico"><path class="icon" transform="translate(318.9 318.9) scale(2.3)" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01M7 16h10"/></g></g>
-        <g class="slice" aria-hidden="true" style="--px:0.0px;--py:12.0px"><path class="edge" d="M205.64 548.73A586 586 0 0 1 -205.64 548.73L-132.11 371.19A394 394 0 0 0 132.11 371.19Z"/><path class="face" d="M205.64 548.73A586 586 0 0 1 -205.64 548.73L-132.11 371.19A394 394 0 0 0 132.11 371.19Z"/><g class="ico"><path class="icon" transform="translate(-27.6 462.4) scale(2.3)" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g></g>
-        <g class="slice" aria-hidden="true" style="--px:-8.5px;--py:8.5px"><path class="edge" d="M-242.60 533.42A586 586 0 0 1 -533.42 242.60L-355.89 169.06A394 394 0 0 0 -169.06 355.89Z"/><path class="face" d="M-242.60 533.42A586 586 0 0 1 -533.42 242.60L-355.89 169.06A394 394 0 0 0 -169.06 355.89Z"/><g class="ico"><path class="icon" transform="translate(-374.1 318.9) scale(2.3)" d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></g></g>
-        <a class="slice" href="#setup" aria-label="Settings" style="--px:-12.0px;--py:0.0px"><path class="edge" d="M-548.73 205.64A586 586 0 0 1 -548.73 -205.64L-371.19 -132.11A394 394 0 0 0 -371.19 132.11Z"/><path class="face" d="M-548.73 205.64A586 586 0 0 1 -548.73 -205.64L-371.19 -132.11A394 394 0 0 0 -371.19 132.11Z"/><g class="ico"><path class="icon" transform="translate(-517.6 -41.6) scale(2.3)" d="M12 3v18M3 12h18M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></g><text x="-490.0" y="44.0">Settings</text></a>
-        <a class="slice" href="#questions" aria-label="Questions" style="--px:-8.5px;--py:-8.5px"><path class="edge" d="M-533.42 -242.60A586 586 0 0 1 -242.60 -533.42L-169.06 -355.89A394 394 0 0 0 -355.89 -169.06Z"/><path class="face" d="M-533.42 -242.60A586 586 0 0 1 -242.60 -533.42L-169.06 -355.89A394 394 0 0 0 -355.89 -169.06Z"/><g class="ico"><path class="icon" transform="translate(-374.1 -388.1) scale(2.3)" d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></g><text x="-346.5" y="-302.5">Questions</text></a>
-    </svg>
-  </nav>
+  <p class="hint"><svg viewBox="0 0 22 34" aria-hidden="true"><rect x="1" y="1" width="20" height="32" rx="10"/><rect class="wheel" x="9" y="7" width="4" height="9" rx="2"/></svg>Hold the middle button anywhere on this page</p>
 </header>
 
 <main>
-<section class="film" id="film">
-  <div class="container">
-    <div class="head"><h2>See it in 36 seconds</h2></div>
-    <figure>
-      <video controls playsinline preload="metadata" poster="media/poster.jpg" width="2560" height="1440" aria-label="Ring Menu launch film"><source src="media/ring-menu-launch.mp4" type="video/mp4" media="(min-width: 1200px)"><source src="media/ring-menu-launch-1080.mp4" type="video/mp4"><a href="media/ring-menu-launch.mp4">Download the film</a></video>
-      <figcaption>Animated for the launch, with sound. No spoken words.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="try" id="try">
-  <div class="container">
-    <div class="head">
-      <h2>Try the ring here</h2>
-      <p class="lead">Press and hold anywhere in the panel. Scroll while holding for volume.</p>
-      <div class="switch" role="group" aria-label="Which ring to try">
-        <button type="button" value="mine" aria-pressed="true" data-say="Your main ring. Hold, then rest on Work to open a second one.">My ring</button>
-        <button type="button" value="browser" aria-pressed="false" data-say="The ring you get while a browser is in front.">Browser</button>
-        <button type="button" value="autocad" aria-pressed="false" data-say="The ring you get while AutoCAD is in front.">AutoCAD</button>
+<section class="scene film" id="film">
+  <div class="wrap">
+    <h2>See it in 36 seconds</h2>
+    <div class="screen">
+      <div class="spot" data-spot="film" aria-hidden="true"></div>
+      <div class="tilt" data-rise>
+        <video controls playsinline preload="metadata" poster="media/poster.jpg" width="2560" height="1440" aria-label="Ring Menu launch film. Animated, with sound and no spoken words."><source src="media/ring-menu-launch.mp4" type="video/mp4" media="(min-width: 1200px)"><source src="media/ring-menu-launch-1080.mp4" type="video/mp4"><a href="media/ring-menu-launch.mp4">Download the film</a></video>
+        <button type="button" class="key key--main play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8Z"/></svg>Play with sound</button>
       </div>
     </div>
-    <div class="pad">
-      <canvas id="ring" tabindex="0" role="application" aria-label="Try the ring. Press Enter to open it, arrow keys to move, Enter to choose, Escape to close."></canvas>
-      <output id="said">Your main ring. Hold, then rest on Work to open a second one.</output>
-      <noscript>This demo needs JavaScript. The film above shows the same thing.</noscript>
+  </div>
+</section>
+
+<section class="scene try" id="try">
+  <div class="pad">
+    <canvas id="ring" tabindex="0" role="application" aria-label="Try the ring. Press Enter to open it, arrow keys to move, Enter to choose, Escape to close."></canvas>
+    <output id="said">Your main ring. Hold, then rest on Work to open a second one.</output>
+    <noscript>This demo needs JavaScript. The film above shows the same thing.</noscript>
+  </div>
+  <div class="head wrap">
+    <div>
+      <h2>Try the ring here</h2>
+      <p class="lead">Press and hold anywhere. Scroll while holding for volume.</p>
+    </div>
+    <div class="switch" role="group" aria-label="Which ring to try">
+      <button type="button" class="key" value="mine" aria-pressed="true" data-say="Your main ring. Hold, then rest on Work to open a second one.">My ring</button>
+      <button type="button" class="key" value="browser" aria-pressed="false" data-say="The ring you get while a browser is in front.">Browser</button>
+      <button type="button" class="key" value="autocad" aria-pressed="false" data-say="The ring you get while AutoCAD is in front.">AutoCAD</button>
     </div>
   </div>
 </section>
 
-<section class="holds" id="holds">
-  <div class="container">
-    <div class="head"><h2>Twelve slices, seven kinds of shortcut</h2><p class="lead">Ready-made rings come with it for browsers, Office, AutoCAD, Premiere Pro, VS Code and more.</p></div>
-    <ul class="index">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5"/></svg><h3>App, file or folder</h3><p>Drop it on the ring, or pick it from a list.</p></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><h3>Website</h3><p>Paste an address. The site’s icon comes with it.</p></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg><h3>Another ring</h3><p>Rest on the slice and a second ring opens around your pointer.</p></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><h3>Several things at once</h3><p>One slice for everything you open each morning.</p></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01M7 16h10"/></svg><h3>Key press</h3><p>Ctrl + Shift + T, or any other combination.</p></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><h3>Typed text</h3><p>An address or a reply, typed where you were writing.</p></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/></svg><h3>Open windows, recent files</h3><p>Rings that fill themselves.</p></li>
-    </ul>
+<section class="scene apps" id="apps">
+  <div class="pin">
+    <div class="wrap">
+      <div class="words">
+        <h2>The ring changes with the app in front</h2>
+        <ol>
+          <li class="on" data-hue="#ffb52e" style="--of:#ffb52e"><h3 aria-label="Browsers"><span aria-hidden="true"><span class="word"><span class="ltr" style="--i:0">B</span><span class="ltr" style="--i:1">r</span><span class="ltr" style="--i:2">o</span><span class="ltr" style="--i:3">w</span><span class="ltr" style="--i:4">s</span><span class="ltr" style="--i:5">e</span><span class="ltr" style="--i:6">r</span><span class="ltr" style="--i:7">s</span></span></span></h3><p class="does">Find on page<span class="keys"><kbd style="--k:0">Ctrl</kbd><kbd style="--k:1">F</kbd></span></p></li>
+          <li data-hue="#1fbf6b" style="--of:#1fbf6b"><h3 aria-label="Excel"><span aria-hidden="true"><span class="word"><span class="ltr" style="--i:0">E</span><span class="ltr" style="--i:1">x</span><span class="ltr" style="--i:2">c</span><span class="ltr" style="--i:3">e</span><span class="ltr" style="--i:4">l</span></span></span></h3><p class="does">Sum<span class="keys"><kbd style="--k:0">Alt</kbd><kbd style="--k:1">=</kbd></span></p></li>
+          <li data-hue="#ff4b3e" style="--of:#ff4b3e"><h3 aria-label="AutoCAD"><span aria-hidden="true"><span class="word"><span class="ltr" style="--i:0">A</span><span class="ltr" style="--i:1">u</span><span class="ltr" style="--i:2">t</span><span class="ltr" style="--i:3">o</span><span class="ltr" style="--i:4">C</span><span class="ltr" style="--i:5">A</span><span class="ltr" style="--i:6">D</span></span></span></h3><p class="does">Circle<span class="keys"><kbd style="--k:0">CIRCLE</kbd><kbd style="--k:1">Enter</kbd></span></p></li>
+          <li data-hue="#2aa8ff" style="--of:#2aa8ff"><h3 aria-label="VS Code"><span aria-hidden="true"><span class="word"><span class="ltr" style="--i:0">V</span><span class="ltr" style="--i:1">S</span></span> <span class="word"><span class="ltr" style="--i:2">C</span><span class="ltr" style="--i:3">o</span><span class="ltr" style="--i:4">d</span><span class="ltr" style="--i:5">e</span></span></span></h3><p class="does">Terminal<span class="keys"><kbd style="--k:0">Ctrl</kbd><kbd style="--k:1">`</kbd></span></p></li>
+          <li data-hue="#a07bff" style="--of:#a07bff"><h3 aria-label="After Effects"><span aria-hidden="true"><span class="word"><span class="ltr" style="--i:0">A</span><span class="ltr" style="--i:1">f</span><span class="ltr" style="--i:2">t</span><span class="ltr" style="--i:3">e</span><span class="ltr" style="--i:4">r</span></span> <span class="word"><span class="ltr" style="--i:5">E</span><span class="ltr" style="--i:6">f</span><span class="ltr" style="--i:7">f</span><span class="ltr" style="--i:8">e</span><span class="ltr" style="--i:9">c</span><span class="ltr" style="--i:10">t</span><span class="ltr" style="--i:11">s</span></span></span></h3><p class="does">Easy ease<span class="keys"><kbd style="--k:0">F9</kbd></span></p></li>
+          <li data-hue="#e06bff" style="--of:#e06bff"><h3 aria-label="Premiere Pro"><span aria-hidden="true"><span class="word"><span class="ltr" style="--i:0">P</span><span class="ltr" style="--i:1">r</span><span class="ltr" style="--i:2">e</span><span class="ltr" style="--i:3">m</span><span class="ltr" style="--i:4">i</span><span class="ltr" style="--i:5">e</span><span class="ltr" style="--i:6">r</span><span class="ltr" style="--i:7">e</span></span> <span class="word"><span class="ltr" style="--i:8">P</span><span class="ltr" style="--i:9">r</span><span class="ltr" style="--i:10">o</span></span></span></h3><p class="does">Cut here<span class="keys"><kbd style="--k:0">Ctrl</kbd><kbd style="--k:1">K</kbd></span></p></li>
+        </ol>
+      </div>
+      <div class="spot" data-spot="apps" aria-hidden="true"></div>
+    </div>
+    <div class="names"><p>28 ready-made rings come with it.</p><div class="belt"><ul><li>Browsers</li><li>Firefox</li><li>File Explorer</li><li>AutoCAD</li><li>Word</li><li>Excel</li><li>PowerPoint</li><li>Adobe Acrobat</li><li>OneNote</li><li>VS Code and Cursor</li><li>Android Studio</li><li>Terminal</li><li>Discord</li><li>Teams</li><li>Slack</li><li>Zoom</li><li>VLC</li><li>Spotify</li><li>Photos</li><li>Paint</li><li>Notepad</li><li>Photoshop</li><li>Illustrator</li><li>Premiere Pro</li><li>After Effects</li><li>Filmora</li><li>Figma</li><li>Blender</li></ul><ul aria-hidden="true"><li>Browsers</li><li>Firefox</li><li>File Explorer</li><li>AutoCAD</li><li>Word</li><li>Excel</li><li>PowerPoint</li><li>Adobe Acrobat</li><li>OneNote</li><li>VS Code and Cursor</li><li>Android Studio</li><li>Terminal</li><li>Discord</li><li>Teams</li><li>Slack</li><li>Zoom</li><li>VLC</li><li>Spotify</li><li>Photos</li><li>Paint</li><li>Notepad</li><li>Photoshop</li><li>Illustrator</li><li>Premiere Pro</li><li>After Effects</li><li>Filmora</li><li>Figma</li><li>Blender</li></ul></div></div>
   </div>
 </section>
 
-<section class="setup" id="setup">
-  <div class="container">
-    <div class="head"><h2>Drag, drop, pick a colour</h2><p class="lead">Every ring and setting lives in one window.</p></div>
-    <figure class="shot"><img src="media/settings.png" width="1482" height="990" loading="lazy" alt="The Ring Menu window. A ring of eight shortcuts on the left; on the right, settings for the mouse button, keyboard shortcut, theme, ring size and highlight colour."><figcaption>The app’s own window, on Windows 11.</figcaption></figure>
+<section class="scene holds" id="holds">
+  <div class="wrap">
+    <div class="side"><div class="spot" data-spot="holds" aria-hidden="true"></div></div>
+    <div>
+      <h2>A slice can be almost anything</h2>
+      <ul>
+        <li class="kind on"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5"/></svg>App, file or folder</h3><p>Drop it on the ring, or pick it from a list.</p></li>
+        <li class="kind"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Website</h3><p>Paste an address. The site’s icon comes with it.</p></li>
+        <li class="kind"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>Another ring</h3><p>Rest on the slice and a second ring opens around your pointer.</p></li>
+        <li class="kind"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Several things at once</h3><p>One slice for everything you open each morning.</p></li>
+        <li class="kind"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01M7 16h10"/></svg>Key press</h3><p>Ctrl + Shift + T, or any other combination.</p></li>
+        <li class="kind"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Typed text</h3><p>An address or a reply, typed where you were writing.</p></li>
+        <li class="kind"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/></svg>Open windows, recent files</h3><p>Rings that fill themselves.</p></li>
+      </ul>
+    </div>
   </div>
 </section>
 
-<section class="questions" id="questions">
-  <div class="container">
+<section class="scene setup" id="setup">
+  <div class="top wrap">
+    <div>
+      <h2>Make it yours</h2>
+      <p class="lead">Drag, drop, pick a colour. Up to twelve slices on every ring.</p>
+      <form class="dial">
+        <div><label for="count">Slices <output id="counted">8</output></label><input type="range" id="count" min="3" max="12" value="8" style="--at:56%"></div>
+        <fieldset><legend>Colour</legend><div class="paints"><button type="button" style="--c:#fcba3c" value="#fcba3c" aria-label="Gold" title="Gold" aria-pressed="true"></button><button type="button" style="--c:#E5484D" value="#E5484D" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" style="--c:#F76B15" value="#F76B15" aria-label="Orange" title="Orange" aria-pressed="false"></button><button type="button" style="--c:#30A46C" value="#30A46C" aria-label="Green" title="Green" aria-pressed="false"></button><button type="button" style="--c:#0E9AA7" value="#0E9AA7" aria-label="Teal" title="Teal" aria-pressed="false"></button><button type="button" style="--c:#3E63DD" value="#3E63DD" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" style="--c:#8E4EC6" value="#8E4EC6" aria-label="Purple" title="Purple" aria-pressed="false"></button><button type="button" style="--c:#D6409F" value="#D6409F" aria-label="Pink" title="Pink" aria-pressed="false"></button></div></fieldset>
+      </form>
+    </div>
+    <div class="spot" data-spot="yours" aria-hidden="true"></div>
+  </div>
+  <div class="wrap">
+    <figure class="shot"><img data-rise src="media/settings.png" width="1482" height="990" loading="lazy" alt="The Ring Menu window. A ring of eight shortcuts on the left; on the right, settings for the mouse button, keyboard shortcut, theme, ring size and highlight colour."><figcaption>Every ring and setting lives in this one window.</figcaption></figure>
+  </div>
+</section>
+
+<section class="scene questions" id="questions">
+  <div class="wrap">
     <h2>Before you install</h2>
     <div>
       <details open><summary>Will middle click still work?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. Quick middle clicks and drags still reach your other apps. Only holding the button still opens the ring, and you can switch to a side button, Ctrl + right-click, or the keyboard.</p></details>
@@ -103,26 +133,29 @@
   </div>
 </section>
 
-<section class="get" id="download">
-  <div class="container">
-    <div>
-      <h2>One small file, nothing to install</h2>
-      <p class="lead">Run it and the ring is ready. It waits in the system tray.</p>
-      <a class="btn btn--primary" href="download/RingMenu.exe" download>Download RingMenu.exe</a>
-    </div>
+<section class="scene get" id="download">
+  <div class="wrap">
+    <div class="spot" data-spot="download" aria-hidden="true"></div>
+    <h2>Ring Menu</h2>
+    <p class="lead">One small file, nothing to install. Run it and the ring is ready.</p>
+    <a class="key key--main" href="download/RingMenu.exe" download>Download RingMenu.exe</a>
     <dl class="facts">
       <div><dt>Price</dt><dd>Free</dd></div>
-      <div><dt>Runs on</dt><dd>Windows 11, and Windows 10 with .NET Framework 4.8</dd></div>
-      <div><dt>Size</dt><dd class="measured">159 KB</dd></div>
-      <div><dt>First start</dt><dd>The app isn’t code-signed yet, so Windows may show a “Windows protected your PC” notice. Check that the SHA-256 below matches your file before you choose to run it.</dd></div>
-      <div><dt>SHA-256</dt><dd class="measured">a4c3b189ddc35ae54cf5a777259ec57298812f8f7bef524f3a3ab1788538477f</dd></div>
+      <div><dt>Size</dt><dd>159 KB</dd></div>
+      <div class="wide"><dt>Runs on</dt><dd>Windows 11, and Windows 10 with .NET Framework 4.8</dd></div>
+      <div class="wide"><dt>First start</dt><dd>The app isn’t code-signed yet, so Windows may show a “Windows protected your PC” notice. Check that the SHA-256 matches your file before you choose to run it.</dd></div>
+      <div class="wide"><dt>SHA-256</dt><dd class="sum">a4c3b189ddc35ae54cf5a777259ec57298812f8f7bef524f3a3ab1788538477f</dd></div>
     </dl>
   </div>
 </section>
 </main>
 
-<footer><div class="container"><strong>Ring Menu</strong><p>An independent app for Windows, not made by or connected with Microsoft or Autodesk. Windows and AutoCAD are trademarks of their owners.</p></div></footer>
+<footer><p class="wrap">An independent app for Windows, not made by or connected with Microsoft, Autodesk, Adobe or any other company named here. App names are trademarks of their owners.</p></footer>
+<canvas id="anywhere" aria-hidden="true"></canvas>
 <script src="ring.js"></script>
+<script src="engine.js"></script>
+<script src="stage.js"></script>
 <script src="site.js"></script>
+<script src="page.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Ring Menu launch film</title>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>body{margin:0;background:#07080a}canvas{display:block;width:100%}</style><canvas id="c"></canvas>
-<script src="/website/ring.js"></script><script src="engine.js"></script><script src="film.js"></script><script src="sound.js"></script><script src="encode.js"></script>
+<script src="/website/ring.js"></script><script src="/website/engine.js"></script><script src="film.js"></script><script src="sound.js"></script><script src="encode.js"></script>
 <script>
 // Add ?h=1440 to the address for a different height; the film is drawn at any size.
 const cv = document.getElementById('c'); cv.height = +new URLSearchParams(location.search).get('h') || 1440; cv.width = cv.height * 16 / 9; let draw;

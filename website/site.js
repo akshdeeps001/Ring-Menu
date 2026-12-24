@@ -13,7 +13,7 @@
 
   let base = 'mine', stack = ['mine'], held = false, keys = false, x = 0, y = 0, px = 0, py = 0, hot = -2, since = 0, heat = [], open = 1, volume = 0.4, volumeAt = -1e9, raf = 0, before = 0, w = 0, h = 0, scale = 1;
   const items = () => RINGS[stack[stack.length - 1]], active = () => held || keys;
-  function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, 0); scale = Math.min(1.5, w / 400, h / 400); if (!active()) home(); wake(); }
+  function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, 0); scale = Math.min(1.7, w / 390, h / 430); if (!active()) home(); wake(); }
   function home() { stack = [base]; x = w / 2; y = h / 2; hot = -2; }
   // Like the app: the whole ring stays on screen near an edge.
   function place(nx, ny) { const r = (Ring.metrics(items().length).ro + 10) * scale; x = Math.max(r, Math.min(w - r, nx)); y = Math.max(r, Math.min(h - r, ny)); open = still.matches ? 1 : 0; heat = []; since = performance.now(); }
@@ -57,5 +57,5 @@
   });
   cv.addEventListener('blur', () => { if (keys) { keys = false; home(); wake(); } });
   document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.switch button').forEach((o) => o.setAttribute('aria-pressed', o === b)); base = b.value; held = keys = false; home(); place(w / 2, h / 2); say.textContent = b.dataset.say; wake(); }));
-  new ResizeObserver(size).observe(cv); document.fonts.ready.then(wake); size();
+  new ResizeObserver(size).observe(cv); document.fonts.ready.then(wake); addEventListener('ringcolour', wake); size();
 })();

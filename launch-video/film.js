@@ -6,10 +6,6 @@
   const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, hit = (b, at, k = 3) => b < at ? 0 : Math.exp(-(b - at) * k), pulse = (b, k = 4) => Math.exp(-(b - Math.floor(b)) * k);
   const AMBER = lin('#ffb01f'), INK = lin('#eceef1'), DIM = lin('#8d939d'), FAINT = lin('#3c4048'), DARK = lin('#2a2c31'), HUB = lin('#1a1b1f'), BLACK = lin('#0a0b0d'), GLOW = scale(AMBER, 1.5), AINK = lin('#1a1204');
   const HUES = ['#ff4d4f', '#ff7a1a', '#ffb01f', '#8fd14a', '#2fbf71', '#13b5b1', '#22a6f2', '#4c6fff', '#7a5cff', '#b14bf4', '#ef4bb2', '#ff4d7e'].map(lin);
-  const icons = {
-    filter: 'M3 4h18l-7 9v5l-4 3v-8Z', pen: 'M4 20h4L20 8l-4-4L4 16Z', save: 'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 3v5h8V3M7 21v-7h10v7', grid: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM3 9h18M3 15h18M9 3v18M15 3v18',
-    down: 'M12 4v16M5 13l7 7 7-7', up: 'M12 21V8M6 14l6-6 6 6M4 3h16', trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', brace: 'M8 3c-3 0-3 2-3 4s0 4-3 5c3 1 3 3 3 5s0 4 3 4M16 3c3 0 3 2 3 4s0 4 3 5c-3 1-3 3-3 5s0 4-3 4', out: 'M7 17 17 7M9 7h8v8', square: 'M4 4h16v16H4Z', tune: 'M3 8h9M18 8h3M3 16h3M12 16h9M18 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM12 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-  };
   const MAIN = [['Downloads', 'folder'], ['Notes', 'note'], ['Website', 'globe'], ['Work', 'layers'], ['Terminal', 'terminal'], ['Screenshot', 'camera'], ['Open windows', 'windows'], ['Play', 'play']];
   // The app's own ready-made rings: what each slice is, and which one the film picks.
   const APPS = [
@@ -192,5 +188,5 @@
     // Samples of one frame stay in one scene, so a cut is a cut.
     return function draw(t, o) { const [a, s] = sceneAt(beat(t)), i = CUTS.findIndex((c) => c[0] === a), z = CUTS[i + 1] ? CUTS[i + 1][0] - 1e-4 : 1e9, B = (u) => Math.max(a, Math.min(z, beat(u))); G.frame(t, { camera: (u) => s.camera(B(u)), mirror: s.mirror && ((u) => s.mirror(B(u))), world: (u) => s.world(B(u), u) }, Object.assign((u) => s.look(B(u), u), { shock: s.shock && ((u) => s.shock(B(u), u)) }), o); };
   }
-  window.Film = { LENGTH, BPM, icons: { ...icons, dot: 'M0 0' }, make, volume, beat, time, APPS };
+  window.Film = { LENGTH, BPM, make, volume, beat, time, APPS };
 })();

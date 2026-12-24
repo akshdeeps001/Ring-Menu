@@ -1,20 +1,21 @@
 // node tools/build-site.mjs   writes website/index.html. Run it again whenever the exe changes: the page prints its size and SHA-256.
 import fs from 'node:fs'; import '../website/ring.js'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = 'https://ring-menu.vercel.app/', exe = fs.readFileSync(root + 'download/RingMenu.exe'), sha = crypto.createHash('sha256').update(exe).digest('hex'), kb = Math.round(exe.length / 1024);
-const slots = [['Watch', 'play', '#film'], ['Try it', 'ring', '#try'], ['What it holds', 'layers', '#holds'], [null, 'keyboard'], [null, 'folder'], [null, 'globe'], ['Settings', 'palette', '#setup'], ['Questions', 'help', '#questions']];
-const f = (n) => n.toFixed(1), slices = slots.map(([label, icon, to], i) => {
-  const a = R.mid(i, 8), x = 490 * Math.cos(a), y = 490 * Math.sin(a), d = R.slice(0, 0, i, 8, 600, 380, 14, 12), ty = label ? y - 14 : y;
-  const inner = `<path class="edge" d="${d}"/><path class="face" d="${d}"/><g class="ico"><path class="icon" transform="translate(${f(x - 27.6)} ${f(ty - 27.6)}) scale(2.3)" d="${R.icons[icon]}"/></g>` + (label ? `<text x="${f(x)}" y="${f(ty + 58)}">${label}</text>` : '');
-  const style = `style="--px:${f(12 * Math.cos(a))}px;--py:${f(12 * Math.sin(a))}px"`;
-  return label ? `<a class="slice${i === 1 ? ' lit' : ''}" href="${to}" aria-label="${label}" ${style}>${inner}</a>` : `<g class="slice" aria-hidden="true" ${style}>${inner}</g>`;
-}).join('\n        ');
-const mark = (s) => `<svg viewBox="-160 -160 320 320" width="${s}" height="${s}" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<path d="${R.slice(0, 0, i, 8, 150, 66, 8, 18)}" fill="${i === 1 ? 'var(--color-accent)' : 'var(--color-muted)'}" stroke="${i === 1 ? 'var(--color-accent)' : 'var(--color-muted)'}" stroke-width="16" stroke-linejoin="round"/>`).join('')}</svg>`;
+const mark = (s) => `<svg viewBox="-160 -160 320 320" width="${s}" height="${s}" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<path d="${R.slice(0, 0, i, 8, 150, 66, 8, 18)}" fill="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke-width="16" stroke-linejoin="round"/>`).join('')}</svg>`;
 const holds = [['App, file or folder', 'windows', 'Drop it on the ring, or pick it from a list.'], ['Website', 'globe', 'Paste an address. The site’s icon comes with it.'], ['Another ring', 'ring', 'Rest on the slice and a second ring opens around your pointer.'], ['Several things at once', 'layers', 'One slice for everything you open each morning.'], ['Key press', 'keyboard', 'Ctrl + Shift + T, or any other combination.'], ['Typed text', 'text', 'An address or a reply, typed where you were writing.'], ['Open windows, recent files', 'recent', 'Rings that fill themselves.']];
 const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${R.icons[n]}"/></svg>`;
 const qa = [['Will middle click still work?', 'Yes. Quick middle clicks and drags still reach your other apps. Only holding the button still opens the ring, and you can switch to a side button, Ctrl + right-click, or the keyboard.'],
   ['What leaves my PC?', 'Your rings and settings stay in a file on your PC. The app goes online for one thing: fetching the icon of a website you add.'],
   ['How do I remove it?', 'Turn off Start with Windows in Settings, quit from the tray icon and delete RingMenu.exe. Your settings are in %LOCALAPPDATA%\\RingMenu; delete that folder too.'],
   ['Anything it can’t do?', 'It can’t press keys in apps that run as administrator. Typed text is saved unencrypted, so keep passwords out of it.']];
+// Letters that can turn up one by one; screen readers get the plain words.
+const letters = (text) => { let i = 0; return text.split(' ').map((w) => `<span class="word">${[...w].map((c) => `<span class="ltr" style="--i:${i++}">${c}</span>`).join('')}</span>`).join(' '); };
+const spot = (name, inside = '') => `<div class="spot" data-spot="${name}" aria-hidden="true">${inside}</div>`;
+// The six apps the page stops at. Order, colours and slices match stage.js; the keys are the ones the app's ready-made rings press.
+const apps = [['Browsers', '#ffb52e', 'Find on page', ['Ctrl', 'F']], ['Excel', '#1fbf6b', 'Sum', ['Alt', '=']], ['AutoCAD', '#ff4b3e', 'Circle', ['CIRCLE', 'Enter']], ['VS Code', '#2aa8ff', 'Terminal', ['Ctrl', '`']], ['After Effects', '#a07bff', 'Easy ease', ['F9']], ['Premiere Pro', '#e06bff', 'Cut here', ['Ctrl', 'K']]];
+const ready = [...fs.readFileSync(new URL('../RingMenu/src/ReadyRings.cs', import.meta.url), 'utf8').matchAll(/^\s+R\("([^"]*)"/gm)].map((m) => m[1]);
+const belt = (hide) => `<ul${hide ? ' aria-hidden="true"' : ''}>${ready.map((n) => `<li>${n}</li>`).join('')}</ul>`;
+const paints = [['Gold', '#fcba3c'], ['Red', '#E5484D'], ['Orange', '#F76B15'], ['Green', '#30A46C'], ['Teal', '#0E9AA7'], ['Blue', '#3E63DD'], ['Purple', '#8E4EC6'], ['Pink', '#D6409F']];
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,76 +28,108 @@ const html = `<!DOCTYPE html>
 <meta property="og:type" content="website">
 <meta property="og:image" content="${SITE}media/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f1215">
+<meta name="theme-color" content="#08090b">
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Atkinson+Hyperlegible+Mono&display=swap">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<header class="hero" id="top">
-  <div class="bar"><a class="wordmark" href="#top">${mark(28)}Ring Menu</a><a href="#download">Download</a></div>
-  <div class="pitch">
-    <h1>Open anything, right at your pointer</h1>
-    <p class="lead">Hold the middle mouse button, point at a shortcut, let go.</p>
-    <div class="actions"><a class="btn btn--primary" href="download/RingMenu.exe" download>Download for Windows</a><a class="btn" href="#film">Watch the film</a></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="scene hero" id="top">
+  <div class="bar"><a class="wordmark" href="#top">${mark(30)}Ring Menu</a><a href="#download">Download</a></div>
+  <div class="wrap">
+    <div>
+      <h1 aria-label="Open anything, right at your pointer"><span aria-hidden="true">${letters('Open anything, right at your pointer')}</span></h1>
+      <p class="lead">Hold the middle mouse button, point at a shortcut, let go.</p>
+      <div class="actions"><a class="key key--main" href="download/RingMenu.exe" download>Download for Windows</a><a class="key" href="#film">Watch the film</a></div>
+    </div>
+    ${spot('hero', `<noscript>${mark(420)}</noscript>`)}
   </div>
-  <nav class="wheel" aria-label="On this page">
-    <svg viewBox="-640 -640 1280 1280">
-        ${slices}
-    </svg>
-  </nav>
+  <p class="hint"><svg viewBox="0 0 22 34" aria-hidden="true"><rect x="1" y="1" width="20" height="32" rx="10"/><rect class="wheel" x="9" y="7" width="4" height="9" rx="2"/></svg>Hold the middle button anywhere on this page</p>
 </header>
 
 <main>
-<section class="film" id="film">
-  <div class="container">
-    <div class="head"><h2>See it in 36 seconds</h2></div>
-    <figure>
-      <video controls playsinline preload="metadata" poster="media/poster.jpg" width="2560" height="1440" aria-label="Ring Menu launch film"><source src="media/ring-menu-launch.mp4" type="video/mp4" media="(min-width: 1200px)"><source src="media/ring-menu-launch-1080.mp4" type="video/mp4"><a href="media/ring-menu-launch.mp4">Download the film</a></video>
-      <figcaption>Animated for the launch, with sound. No spoken words.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="try" id="try">
-  <div class="container">
-    <div class="head">
-      <h2>Try the ring here</h2>
-      <p class="lead">Press and hold anywhere in the panel. Scroll while holding for volume.</p>
-      <div class="switch" role="group" aria-label="Which ring to try">
-        <button type="button" value="mine" aria-pressed="true" data-say="Your main ring. Hold, then rest on Work to open a second one.">My ring</button>
-        <button type="button" value="browser" aria-pressed="false" data-say="The ring you get while a browser is in front.">Browser</button>
-        <button type="button" value="autocad" aria-pressed="false" data-say="The ring you get while AutoCAD is in front.">AutoCAD</button>
+<section class="scene film" id="film">
+  <div class="wrap">
+    <h2>See it in 36 seconds</h2>
+    <div class="screen">
+      ${spot('film')}
+      <div class="tilt" data-rise>
+        <video controls playsinline preload="metadata" poster="media/poster.jpg" width="2560" height="1440" aria-label="Ring Menu launch film. Animated, with sound and no spoken words."><source src="media/ring-menu-launch.mp4" type="video/mp4" media="(min-width: 1200px)"><source src="media/ring-menu-launch-1080.mp4" type="video/mp4"><a href="media/ring-menu-launch.mp4">Download the film</a></video>
+        <button type="button" class="key key--main play" hidden>${icon('play')}Play with sound</button>
       </div>
     </div>
-    <div class="pad">
-      <canvas id="ring" tabindex="0" role="application" aria-label="Try the ring. Press Enter to open it, arrow keys to move, Enter to choose, Escape to close."></canvas>
-      <output id="said">Your main ring. Hold, then rest on Work to open a second one.</output>
-      <noscript>This demo needs JavaScript. The film above shows the same thing.</noscript>
+  </div>
+</section>
+
+<section class="scene try" id="try">
+  <div class="pad">
+    <canvas id="ring" tabindex="0" role="application" aria-label="Try the ring. Press Enter to open it, arrow keys to move, Enter to choose, Escape to close."></canvas>
+    <output id="said">Your main ring. Hold, then rest on Work to open a second one.</output>
+    <noscript>This demo needs JavaScript. The film above shows the same thing.</noscript>
+  </div>
+  <div class="head wrap">
+    <div>
+      <h2>Try the ring here</h2>
+      <p class="lead">Press and hold anywhere. Scroll while holding for volume.</p>
+    </div>
+    <div class="switch" role="group" aria-label="Which ring to try">
+      <button type="button" class="key" value="mine" aria-pressed="true" data-say="Your main ring. Hold, then rest on Work to open a second one.">My ring</button>
+      <button type="button" class="key" value="browser" aria-pressed="false" data-say="The ring you get while a browser is in front.">Browser</button>
+      <button type="button" class="key" value="autocad" aria-pressed="false" data-say="The ring you get while AutoCAD is in front.">AutoCAD</button>
     </div>
   </div>
 </section>
 
-<section class="holds" id="holds">
-  <div class="container">
-    <div class="head"><h2>Twelve slices, seven kinds of shortcut</h2><p class="lead">Ready-made rings come with it for browsers, Office, AutoCAD, Premiere Pro, VS Code and more.</p></div>
-    <ul class="index">
-      ${holds.map(([t, i, d]) => `<li>${icon(i)}<h3>${t}</h3><p>${d}</p></li>`).join('\n      ')}
-    </ul>
+<section class="scene apps" id="apps">
+  <div class="pin">
+    <div class="wrap">
+      <div class="words">
+        <h2>The ring changes with the app in front</h2>
+        <ol>
+          ${apps.map(([name, hue, does, keys], i) => `<li${i ? '' : ' class="on"'} data-hue="${hue}" style="--of:${hue}"><h3 aria-label="${name}"><span aria-hidden="true">${letters(name)}</span></h3><p class="does">${does}<span class="keys">${keys.map((k, n) => `<kbd style="--k:${n}">${k}</kbd>`).join('')}</span></p></li>`).join('\n          ')}
+        </ol>
+      </div>
+      ${spot('apps')}
+    </div>
+    <div class="names"><p>${ready.length} ready-made rings come with it.</p><div class="belt">${belt()}${belt(true)}</div></div>
   </div>
 </section>
 
-<section class="setup" id="setup">
-  <div class="container">
-    <div class="head"><h2>Drag, drop, pick a colour</h2><p class="lead">Every ring and setting lives in one window.</p></div>
-    <figure class="shot"><img src="media/settings.png" width="1482" height="990" loading="lazy" alt="The Ring Menu window. A ring of eight shortcuts on the left; on the right, settings for the mouse button, keyboard shortcut, theme, ring size and highlight colour."><figcaption>The app’s own window, on Windows 11.</figcaption></figure>
+<section class="scene holds" id="holds">
+  <div class="wrap">
+    <div class="side">${spot('holds')}</div>
+    <div>
+      <h2>A slice can be almost anything</h2>
+      <ul>
+        ${holds.map(([t, i, d], n) => `<li class="kind${n ? '' : ' on'}"><h3>${icon(i)}${t}</h3><p>${d}</p></li>`).join('\n        ')}
+      </ul>
+    </div>
   </div>
 </section>
 
-<section class="questions" id="questions">
-  <div class="container">
+<section class="scene setup" id="setup">
+  <div class="top wrap">
+    <div>
+      <h2>Make it yours</h2>
+      <p class="lead">Drag, drop, pick a colour. Up to twelve slices on every ring.</p>
+      <form class="dial">
+        <div><label for="count">Slices <output id="counted">8</output></label><input type="range" id="count" min="3" max="12" value="8" style="--at:56%"></div>
+        <fieldset><legend>Colour</legend><div class="paints">${paints.map(([n, c], i) => `<button type="button" style="--c:${c}" value="${c}" aria-label="${n}" title="${n}" aria-pressed="${!i}"></button>`).join('')}</div></fieldset>
+      </form>
+    </div>
+    ${spot('yours')}
+  </div>
+  <div class="wrap">
+    <figure class="shot"><img data-rise src="media/settings.png" width="1482" height="990" loading="lazy" alt="The Ring Menu window. A ring of eight shortcuts on the left; on the right, settings for the mouse button, keyboard shortcut, theme, ring size and highlight colour."><figcaption>Every ring and setting lives in this one window.</figcaption></figure>
+  </div>
+</section>
+
+<section class="scene questions" id="questions">
+  <div class="wrap">
     <h2>Before you install</h2>
     <div>
       ${qa.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('\n      ')}
@@ -104,31 +137,34 @@ const html = `<!DOCTYPE html>
   </div>
 </section>
 
-<section class="get" id="download">
-  <div class="container">
-    <div>
-      <h2>One small file, nothing to install</h2>
-      <p class="lead">Run it and the ring is ready. It waits in the system tray.</p>
-      <a class="btn btn--primary" href="download/RingMenu.exe" download>Download RingMenu.exe</a>
-    </div>
+<section class="scene get" id="download">
+  <div class="wrap">
+    ${spot('download')}
+    <h2>Ring Menu</h2>
+    <p class="lead">One small file, nothing to install. Run it and the ring is ready.</p>
+    <a class="key key--main" href="download/RingMenu.exe" download>Download RingMenu.exe</a>
     <dl class="facts">
       <div><dt>Price</dt><dd>Free</dd></div>
-      <div><dt>Runs on</dt><dd>Windows 11, and Windows 10 with .NET Framework 4.8</dd></div>
-      <div><dt>Size</dt><dd class="measured">${kb} KB</dd></div>
-      <div><dt>First start</dt><dd>The app isn’t code-signed yet, so Windows may show a “Windows protected your PC” notice. Check that the SHA-256 below matches your file before you choose to run it.</dd></div>
-      <div><dt>SHA-256</dt><dd class="measured">${sha}</dd></div>
+      <div><dt>Size</dt><dd>${kb} KB</dd></div>
+      <div class="wide"><dt>Runs on</dt><dd>Windows 11, and Windows 10 with .NET Framework 4.8</dd></div>
+      <div class="wide"><dt>First start</dt><dd>The app isn’t code-signed yet, so Windows may show a “Windows protected your PC” notice. Check that the SHA-256 matches your file before you choose to run it.</dd></div>
+      <div class="wide"><dt>SHA-256</dt><dd class="sum">${sha}</dd></div>
     </dl>
   </div>
 </section>
 </main>
 
-<footer><div class="container"><strong>Ring Menu</strong><p>An independent app for Windows, not made by or connected with Microsoft or Autodesk. Windows and AutoCAD are trademarks of their owners.</p></div></footer>
+<footer><p class="wrap">An independent app for Windows, not made by or connected with Microsoft, Autodesk, Adobe or any other company named here. App names are trademarks of their owners.</p></footer>
+<canvas id="anywhere" aria-hidden="true"></canvas>
 <script src="ring.js"></script>
+<script src="engine.js"></script>
+<script src="stage.js"></script>
 <script src="site.js"></script>
+<script src="page.js"></script>
 </body>
 </html>
 `;
 fs.writeFileSync(root + 'index.html', html);
 fs.mkdirSync(root + 'media', { recursive: true });
-fs.writeFileSync(root + 'media/icon.svg', mark(64).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('var(--color-accent)', '#fcba3c').replaceAll('var(--color-muted)', '#7d8490'));
+fs.writeFileSync(root + 'media/icon.svg', mark(64).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('var(--accent)', '#fcba3c'));
 console.log('words', html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).length);

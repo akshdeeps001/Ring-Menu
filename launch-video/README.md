@@ -2,7 +2,7 @@
 
 A 36 second film in 2560 x 1440 at 60 frames a second, made entirely in code, with no packages.
 
-- `engine.js` is a small WebGL 2 renderer: bevelled 3D shapes, studio lighting, text in 3D, and every frame averaged from 12 moments and lens positions for motion blur and depth of field.
+- `../website/engine.js` is a small WebGL 2 renderer: bevelled 3D shapes, studio lighting, text in 3D, and every frame averaged from 12 moments and lens positions for motion blur and depth of field.
 - `film.js` is the film itself, cut to 128 beats a minute. Any frame can be drawn on its own.
 - `sound.js` synthesises the soundtrack and every effect. The hits share their beat numbers with the cuts in `film.js`.
 - `encode.js` turns both into an MP4 with the browser's own encoders.
