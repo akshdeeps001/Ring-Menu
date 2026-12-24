@@ -1,0 +1,6 @@
+# Personal: the shortcuts and icons the app keeps next to the exe
+shortcuts*.json
+RingMenu/icons/
+# Working files
+launch-video/parts/
+.claude/

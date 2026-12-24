@@ -1,0 +1,266 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ring Menu" Width="900" Height="640" MinWidth="680" MinHeight="480"
+        WindowStartupLocation="CenterScreen" AllowDrop="True"
+        Background="{DynamicResource Page}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+      <Rectangle Margin="-3" RadiusX="7" RadiusY="7" Stroke="{DynamicResource Text}" StrokeThickness="2"/>
+    </ControlTemplate></Setter.Value></Setter></Style>
+
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="Background" Value="{DynamicResource Field}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+      <Setter Property="Padding" Value="14,7"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" CornerRadius="5" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.7"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.45"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Text}"/>
+      <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+        <Border x:Name="B" CornerRadius="5" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Padding="9,7">
+          <Grid>
+            <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Dim}" Visibility="Collapsed" IsHitTestVisible="False" Margin="2,0,0,0"/>
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True">
+            <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <StackPanel Orientation="Horizontal" Background="Transparent">
+          <Border x:Name="Box" Width="20" Height="20" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Dim}" Background="{DynamicResource Field}">
+            <Path x:Name="Tick" Data="M4,9 L8,13 L15,5" Stroke="{DynamicResource OnAccent}" StrokeThickness="2" Visibility="Hidden"/>
+          </Border>
+          <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="B" CornerRadius="5" Padding="12,6" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+          <ContentPresenter/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="B" Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="MinWidth" Value="10"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+        <Track x:Name="PART_Track" IsDirectionReversed="True">
+          <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb">
+            <Border CornerRadius="3" Margin="2" Background="{DynamicResource Edge}"/>
+          </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+        </Track>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="B" CornerRadius="5" Padding="8,6" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+          <ContentPresenter/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Field}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True">
+            <Setter TargetName="B" Property="Background" Value="{DynamicResource Field}"/>
+            <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+      <Setter Property="Margin" Value="0,16,0,5"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="20"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <Style x:Key="Swatch" TargetType="RadioButton">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Margin" Value="0,0,2,8"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="B" Width="30" Height="30" CornerRadius="15" BorderThickness="2" BorderBrush="Transparent" Background="Transparent">
+          <Border Width="22" Height="22" CornerRadius="11" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Edge}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Text}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="300"/><ColumnDefinition Width="1.05*" MinWidth="340"/></Grid.ColumnDefinitions>
+
+    <DockPanel Margin="28,24,12,16">
+      <WrapPanel x:Name="Rings" DockPanel.Dock="Top"/>
+      <DockPanel x:Name="Crumb" DockPanel.Dock="Top" Margin="0,8,0,0">
+        <Button x:Name="Up" DockPanel.Dock="Left" Content="Back" Margin="0,0,10,0"/>
+        <Button x:Name="RemoveRing" DockPanel.Dock="Right" Content="Remove this ring"/>
+        <TextBlock x:Name="Where" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+      </DockPanel>
+      <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource Dim}" FontSize="13" TextWrapping="Wrap"
+                 Text="Click a slice to edit it. Drag it to move it.&#x0a;Drop files, folders or links here to add them."/>
+      <Viewbox Stretch="Uniform" MaxWidth="560" MaxHeight="560"><Border x:Name="RingHost"/></Viewbox>
+    </DockPanel>
+
+    <Grid Grid.Column="1" Margin="12,28,28,16">
+      <DockPanel x:Name="AddPanel">
+        <TextBlock x:Name="AddTitle" DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="Add a shortcut" TextWrapping="Wrap"/>
+        <TextBox x:Name="Search" DockPanel.Dock="Top" Margin="0,14,0,8" Tag="Search apps, or type a web address"/>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+          <Button x:Name="AddFile" Content="Choose a file" Margin="0,0,8,0"/>
+          <Button x:Name="AddFolder" Content="Choose a folder" Margin="0,0,8,0"/>
+          <Button x:Name="AddCancel" Content="Cancel"/>
+        </WrapPanel>
+        <Grid>
+          <ListBox x:Name="Results" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+            <ListBox.ItemTemplate><DataTemplate>
+              <DockPanel>
+                <Grid Width="26" Height="26" Margin="0,0,11,0">
+                  <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                  <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="10,0,4,0"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock x:Name="Empty" Foreground="{DynamicResource Dim}" Margin="8,10" TextWrapping="Wrap" Visibility="Collapsed"/>
+        </Grid>
+      </DockPanel>
+
+      <ScrollViewer x:Name="EditPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="4,0,12,4">
+          <TextBlock x:Name="EditTitle" Style="{StaticResource Heading}" Text="Edit shortcut"/>
+          <TextBlock Style="{StaticResource Label}" Text="Name"/>
+          <TextBox x:Name="NameBox" MaxLength="60"/>
+          <StackPanel x:Name="TargetPart">
+            <TextBlock Style="{StaticResource Label}" Text="Opens"/>
+            <TextBox x:Name="TargetBox"/>
+          </StackPanel>
+          <StackPanel x:Name="ArgsPart">
+            <TextBlock Style="{StaticResource Label}" Text="Arguments (optional)"/>
+            <TextBox x:Name="ArgsBox"/>
+          </StackPanel>
+          <StackPanel x:Name="KeysPart">
+            <TextBlock Style="{StaticResource Label}" Text="Keys to press"/>
+            <TextBox x:Name="KeysBox" IsReadOnly="True" IsReadOnlyCaretVisible="False" Tag="Click here, then press the keys" Cursor="Hand"/>
+          </StackPanel>
+          <StackPanel x:Name="TextPart">
+            <TextBlock Style="{StaticResource Label}" Text="Text to type (a new line presses Enter)"/>
+            <TextBox x:Name="TextBody" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="84" MaxHeight="160"/>
+          </StackPanel>
+          <TextBlock x:Name="KindText" Style="{StaticResource Label}" TextWrapping="Wrap"/>
+          <Button x:Name="Inside" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+          <TextBlock Style="{StaticResource Label}" Text="Colour"/>
+          <WrapPanel x:Name="SliceColors"/>
+          <WrapPanel Margin="0,6,0,0">
+            <Button x:Name="PickIcon" Content="Choose an icon" Margin="0,0,8,0"/>
+            <Button x:Name="ResetIcon" Content="Use the usual icon"/>
+          </WrapPanel>
+          <WrapPanel Margin="0,22,0,0">
+            <Button x:Name="Done" Content="Done" Margin="0,0,8,0"/>
+            <Button x:Name="Try" Content="Try it" Margin="0,0,8,0"/>
+            <Button x:Name="Remove" Content="Remove"/>
+          </WrapPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer x:Name="SettingsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="4,0,12,4">
+          <TextBlock Style="{StaticResource Heading}" Text="Settings"/>
+          <TextBlock Style="{StaticResource Label}" Text="Open with the mouse"/>
+          <WrapPanel x:Name="MouseModes">
+            <RadioButton x:Name="MouseMiddle" GroupName="Mouse" Tag="middle" Content="Hold middle button" Margin="0,0,6,6"/>
+            <RadioButton x:Name="MouseBack" GroupName="Mouse" Tag="back" Content="Back button" Margin="0,0,6,6"/>
+            <RadioButton x:Name="MouseForward" GroupName="Mouse" Tag="forward" Content="Forward button" Margin="0,0,6,6"/>
+            <RadioButton x:Name="MouseCtrlRight" GroupName="Mouse" Tag="ctrl-right" Content="Ctrl + right-click" Margin="0,0,6,6"/>
+            <RadioButton x:Name="MouseOff" GroupName="Mouse" Tag="off" Content="Off" Margin="0,0,6,6"/>
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Label}" Text="Open with the keyboard"/>
+          <DockPanel>
+            <TextBox x:Name="Hotkey" Width="170" IsReadOnly="True" IsReadOnlyCaretVisible="False" TextAlignment="Center" Cursor="Hand"/>
+            <TextBlock x:Name="HotkeyNote" Foreground="{DynamicResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+          </DockPanel>
+          <TextBlock Style="{StaticResource Label}" Text="Theme"/>
+          <WrapPanel x:Name="Themes">
+            <RadioButton x:Name="ThemeAuto" GroupName="Theme" Tag="auto" Content="Same as Windows"/>
+            <RadioButton x:Name="ThemeDark" GroupName="Theme" Tag="dark" Content="Dark"/>
+            <RadioButton x:Name="ThemeLight" GroupName="Theme" Tag="light" Content="Light"/>
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Label}" Text="Ring size"/>
+          <WrapPanel x:Name="Sizes">
+            <RadioButton x:Name="SizeSmall" GroupName="Size" Tag="small" Content="Small"/>
+            <RadioButton x:Name="SizeMedium" GroupName="Size" Tag="medium" Content="Medium"/>
+            <RadioButton x:Name="SizeLarge" GroupName="Size" Tag="large" Content="Large"/>
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Label}" Text="Highlight colour"/>
+          <WrapPanel x:Name="AccentColors"/>
+          <CheckBox x:Name="Startup" Content="Start with Windows" Margin="0,14,0,0" HorizontalAlignment="Left"/>
+          <Button x:Name="SettingsDone" Content="Done" HorizontalAlignment="Left" Margin="0,22,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <Border Grid.Row="1" Grid.ColumnSpan="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Edge}" Padding="28,12">
+      <DockPanel>
+        <Button x:Name="SettingsButton" DockPanel.Dock="Right" Content="Settings"/>
+        <TextBlock x:Name="HowTo" VerticalAlignment="Center" Foreground="{DynamicResource Dim}" TextWrapping="Wrap" Margin="0,0,16,0"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

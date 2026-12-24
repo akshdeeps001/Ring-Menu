@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Ring Menu launch film</title>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#07080a}canvas{display:block;width:100%}</style><canvas id="c"></canvas>
+<script src="/website/ring.js"></script><script src="engine.js"></script><script src="film.js"></script><script src="sound.js"></script><script src="encode.js"></script>
+<script>
+// Add ?h=1440 to the address for a different height; the film is drawn at any size.
+const cv = document.getElementById('c'); cv.height = +new URLSearchParams(location.search).get('h') || 1440; cv.width = cv.height * 16 / 9; let draw;
+const put = (n, b) => fetch('/put/' + n, { method: 'PUT', body: b }).then(() => n);
+const ready = Promise.all([500, 600, 700].map((w) => document.fonts.load(w + ' 40px "Host Grotesk"', 'Ring\u03A3'))).then((f) => { if (f.some((x) => !x.length)) throw new Error('font missing'); draw = Film.make(cv, '"Host Grotesk", sans-serif'); return true; });
+async function sheet(times, cols = 4, name = 'sheet.png') { await ready; const rows = Math.ceil(times.length / cols), w = 1920 / cols, h = w * 9 / 16, o = new OffscreenCanvas(1920, rows * h), g = o.getContext('2d'); times.forEach((t, i) => { draw(t, { samples: 8 }); g.drawImage(cv, (i % cols) * w, Math.floor(i / cols) * h, w - 4, h - 4); }); return put(name, await o.convertToBlob()); }
+async function still(t, name, type = 'image/png', q, w = 1920) { await ready; draw(t, { samples: 24 }); const o = new OffscreenCanvas(w, w * 9 / 16); const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, o.width, o.height); return put(name, await o.convertToBlob({ type, quality: q })); }
+</script>

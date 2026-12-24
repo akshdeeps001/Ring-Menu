@@ -1,0 +1,26 @@
+# Ring Menu
+
+A small Windows app: hold the middle mouse button and a ring of your shortcuts opens at the pointer. Point at one, let go, done.
+
+Slices can open apps, files, folders and websites, press keys, type text, run several things at once or open another ring. The ring can change with the app in front; 28 ready-made rings are included, from browsers and Office to AutoCAD, Premiere Pro, After Effects and Filmora.
+
+- **Download:** [`RingMenu/RingMenu.exe`](RingMenu/RingMenu.exe). No installer; needs Windows 10 or 11. The exe isn't code-signed, so Windows may show a SmartScreen warning the first time.
+- **How to use it:** [`RingMenu/README.md`](RingMenu/README.md)
+
+## What is here
+
+| Folder | What it holds |
+| --- | --- |
+| `RingMenu/` | The app. C# and WPF; `build.cmd` compiles it with the compiler that comes with Windows |
+| `website/` | The site, plain HTML, CSS and JavaScript. Vercel publishes this folder on every push to `main` |
+| `launch-video/` | The launch film in 1440p at 60 fps. Picture and sound are drawn and synthesised in code |
+| `tools/` | `build-site.mjs` writes the home page, `check.mjs` tests the site and the film |
+
+The app keeps your shortcuts in `shortcuts.json` and `icons/` next to the exe or in `%LOCALAPPDATA%\RingMenu`. Both are ignored by git.
+
+## After changing the app
+
+1. Quit Ring Menu from its tray icon and run `RingMenu\build.cmd`.
+2. Copy `RingMenu\RingMenu.exe` to `website\download\`.
+3. Run `node tools/build-site.mjs`, then `node tools/check.mjs page`.
+4. Commit and push.

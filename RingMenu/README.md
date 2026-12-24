@@ -1,0 +1,38 @@
+# Ring Menu
+
+A ring of shortcuts that opens at your mouse pointer. Windows 10 and 11, nothing to install.
+
+Run `RingMenu.exe`. It lives in the system tray.
+
+## Using it
+
+- **Hold the middle mouse button**, point towards a slice, and let go. Quick middle clicks and drags still go to your other apps.
+- **Tap Alt + Q**, then click a slice. Holding Alt + Q works like holding the button.
+- A slice with a short bar on its edge opens another ring. While holding, rest on it for a moment. The middle takes you back.
+- Scroll while the ring is open to change the volume.
+- Keyboard: 1 to 9 opens a slice, arrow keys and Enter also work, Backspace goes back, Esc closes.
+- Right-click a slice to edit it. Click the tray icon to edit everything.
+
+## What a slice can do
+
+Open an app, file, folder or website; run a Windows action; open another ring; open several things at once;
+press keys; type text; list your open windows or recent files. Each ring holds up to 12.
+
+An app ring replaces your main ring while that app is in front. The desktop and taskbar always show your main ring.
+
+There are ready-made rings for browsers, Firefox, File Explorer, AutoCAD, Word, Excel, PowerPoint, Adobe Acrobat, OneNote,
+VS Code and Cursor, Android Studio, Terminal, Discord, Teams, Slack, Zoom, VLC, Spotify, Photos, Paint, Notepad, Photoshop,
+Illustrator, Premiere Pro, After Effects, Filmora, Figma and Blender. Click **App rings** in the editor to add the ones for apps you have, or start one for any other app.
+They use each app's standard Windows shortcuts. If you changed an app's keys, click the slice and press yours.
+
+In `shortcuts.json`, `app` can name several programs (`"chrome.exe;brave.exe"`), `keys:` can hold several presses with spaces between them,
+and `icon` can be `glyph:E710` (a code from Segoe Fluent Icons) or `letters:PL`.
+
+Typed text is stored unencrypted, so don't use it for passwords.
+
+## Files
+
+- `shortcuts.json`: your rings and settings. If it sits next to the exe, everything stays in that folder and you can move it as one thing.
+  Otherwise the app keeps it in `%LOCALAPPDATA%\RingMenu`.
+- `icons\`: pictures you chose, and site icons downloaded once from each website you add.
+- `src\` and `build.cmd`: the source. Quit Ring Menu, then run `build.cmd` to rebuild with the compiler built into Windows.
