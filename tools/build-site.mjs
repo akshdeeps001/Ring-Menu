@@ -37,6 +37,10 @@ const html = `<!DOCTYPE html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Atkinson+Hyperlegible+Mono&display=swap">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.add('js')</script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
