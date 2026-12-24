@@ -2,7 +2,6 @@
 @import url("./tokens.css");
 @import url("./base.css");
 
-@property --hue { syntax: "<color>"; inherits: true; initial-value: #fcba3c; }
 :root { --accent: #fcba3c; --accent-ink: #17130a; --night: #08090b; --amber: #fdb02f; --coal: #17130a; --day: #eceef2; --day-ink: #15171b; --day-dim: #555b66; --section: clamp(2.75rem, 5.4vw, 6rem); --display-weight: 600; --tracking-display: -0.045em; --color-focus: var(--accent); }
 html { scroll-padding-top: 0; }
 body { background: var(--night); }
@@ -27,7 +26,7 @@ h2 { font-size: var(--section); line-height: 0.98; }
 .key svg { width: 22px; height: 22px; }
 
 /* Top: the ring puts itself together, the headline turns up letter by letter. */
-.hero { min-height: 100svh; display: grid; overflow: clip; --back: radial-gradient(90vmax 70vmax at 74% 46%, color-mix(in oklab, var(--accent) 15%, #0d0f13), var(--night) 72%); }
+.hero { min-height: 100svh; display: grid; overflow: clip; --back: radial-gradient(90vmax 70vmax at 74% 46%, color-mix(in oklab, var(--accent) 27%, #0d0f13), var(--night) 72%); }
 .bar { position: absolute !important; inset: 0 0 auto; z-index: 3 !important; display: flex; justify-content: space-between; align-items: center; padding: 26px var(--gutter); }
 .bar a { text-decoration: none; font-weight: 600; }
 .bar a:not(.wordmark):hover { color: var(--accent); }
@@ -37,6 +36,9 @@ h2 { font-size: var(--section); line-height: 0.98; }
 .hero h1 { max-width: none; font-size: clamp(3.25rem, min(6.9vw, 13.6svh), 7.1rem); line-height: 0.93; perspective: 900px; }
 .word { display: inline-block; white-space: nowrap; }
 .ltr { display: inline-block; transform-origin: 50% 90%; }
+.warm { position: fixed; inset: 0; z-index: 9; opacity: 0.004; pointer-events: none; contain: strict; }
+.warm > div { position: absolute; inset: 0; overflow: clip; transform: scale(0.08); transform-origin: 0 0; will-change: transform; } .warm .still { display: block; width: 100%; height: auto; }
+.waiting .hero .ltr { animation-play-state: paused !important; }
 .js .hero .ltr { animation: turn-up 900ms calc(120ms + var(--i) * 24ms) var(--ease-out) backwards; }
 @keyframes turn-up { from { opacity: 0; transform: translate3d(0, 0.5em, -240px) rotateX(-88deg) rotateY(26deg); } 45% { opacity: 1; } }
 .hero .lead { margin-top: 28px; max-width: 30ch; font-size: clamp(1.2rem, 1.55vw, 1.6rem); }
@@ -51,12 +53,14 @@ h2 { font-size: var(--section); line-height: 0.98; }
 @media (hover: hover) and (pointer: fine) and (min-width: 60.01rem) { .hint { display: flex; } }
 
 /* The film leans back until you reach it, with the ring turning behind it. */
-.film { padding-block: 8vh 16vh; overflow: clip; --back: radial-gradient(70vmax 60vmax at 50% 50%, color-mix(in oklab, var(--accent) 17%, #0b0c0f), var(--night) 74%); }
+.film { padding-block: 8vh 16vh; overflow: clip; --back: radial-gradient(70vmax 60vmax at 50% 50%, color-mix(in oklab, var(--accent) 27%, #0b0c0f), var(--night) 74%); }
 .film h2 { text-align: center; max-width: none; margin-bottom: 6vh; }
 .screen { position: relative; max-width: min(1320px, 128svh); margin-inline: auto; perspective: 1600px; }
 .film .spot { position: absolute; left: 50%; top: 50%; width: 61%; max-width: 76svh; transform: translate(-50%, -50%); }
-.tilt { position: relative; z-index: 1; transform: rotateX(calc((1 - var(--p, 1)) * 26deg)) scale(calc(0.84 + 0.16 * var(--p, 1))); transform-origin: 50% 100%; border-radius: 22px; overflow: clip; box-shadow: 0 40px 90px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.1); background: #000; }
-.tilt video { width: 100%; aspect-ratio: 16 / 9; }
+.tilt { position: relative; z-index: 1; transform: rotateX(calc((1 - var(--p, 1)) * 26deg)) scale(calc(0.84 + 0.16 * var(--p, 1))); transform-origin: 50% 100%; will-change: transform; border-radius: 22px; overflow: clip; box-shadow: 0 40px 90px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.1); background: #000; }
+.tilt video, .tilt .still { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.tilt video[hidden] { display: none; }
+.tilt .still { cursor: pointer; }
 .play { position: absolute; left: 50%; bottom: 9%; translate: -50% 0; white-space: nowrap; }
 .play svg { fill: currentColor; }
 
@@ -74,10 +78,13 @@ h2 { font-size: var(--section); line-height: 0.98; }
 .switch .key[aria-pressed="true"] { --top: var(--accent); --ink: var(--accent-ink); --side: color-mix(in oklab, var(--accent) 52%, #000); }
 
 /* One ring after another, as you scroll. */
-.apps { --hue: #fcba3c; transition: --hue 600ms; --back: radial-gradient(80vmax 74vmax at 71% 46%, color-mix(in oklab, var(--hue) 46%, #07080a), color-mix(in oklab, var(--hue) 7%, #07080a) 76%); }
+.apps { --back: #07080a; }
+.apps > .washes { position: absolute; inset: 0; z-index: -1; }
+.washes i { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms ease-in-out; will-change: opacity; --hue: #ffb52e; background: radial-gradient(80vmax 74vmax at 71% 46%, color-mix(in oklab, var(--hue) 52%, #07080a), color-mix(in oklab, var(--hue) 7%, #07080a) 76%); }
+.washes i.on { opacity: 1; }
 .js .apps { height: 520vh; }
 /* one screen of colour that stays put, instead of a gradient as tall as the section */
-.js .apps::before { display: block; position: sticky; inset: 0 auto auto; height: 100vh; margin-bottom: -100vh; }
+.js .apps > .washes { position: sticky; inset: 0 auto auto; height: 100vh; margin-bottom: -100vh; }
 .apps .pin { position: relative; padding-block: 12vh; }
 .js .apps .pin { position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
 .apps .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
@@ -92,7 +99,7 @@ h2 { font-size: var(--section); line-height: 0.98; }
 .keys { display: inline-flex; gap: 9px; }
 kbd { display: inline-grid; place-items: center; min-width: 50px; height: 48px; padding-inline: 14px; border-radius: 12px; background: #f1f2f5; color: #17181b; font: 600 1.0625rem/1 var(--font-body); box-shadow: inset 0 -2px 3px rgb(0 0 0 / 0.12), 0 5px 0 #9da1aa, 0 12px 20px rgb(0 0 0 / 0.35); }
 .js li.on kbd { animation: tap 420ms calc(620ms + var(--k) * 90ms) ease-in-out; }
-@keyframes tap { 45% { transform: translateY(5px); background: var(--of); box-shadow: inset 0 -1px 2px rgb(0 0 0 / 0.12), 0 0 0 #9da1aa, 0 3px 6px rgb(0 0 0 / 0.35); } }
+@keyframes tap { 45% { transform: translateY(6px) scale(0.96); } }
 .apps .spot { width: min(100%, 74svh); justify-self: center; }
 .names { padding-bottom: 34px; display: grid; gap: 14px; }
 .names p { padding-inline: var(--gutter); color: var(--color-ink-2); max-width: none; }
@@ -134,7 +141,7 @@ input[type="range"]::-moz-range-thumb { width: 44px; height: 44px; border: 0; bo
 .paints button:hover { transform: translateY(-3px); }
 .paints button[aria-pressed="true"] { transform: translateY(4px); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 0 4px var(--day), 0 0 0 7px var(--day-ink); }
 .shot { margin: 0 auto; padding-block: 6vh 18vh; max-width: 1180px; perspective: 1700px; }
-.shot img { width: 100%; border-radius: 14px; transform: rotateX(calc((1 - var(--p, 1)) * 30deg)) rotateY(calc((1 - var(--p, 1)) * -14deg)) scale(calc(0.86 + 0.14 * var(--p, 1))); box-shadow: 0 50px 90px rgb(24 28 40 / 0.38); }
+.shot img { width: 100%; border-radius: 14px; transform: rotateX(calc((1 - var(--p, 1)) * 30deg)) rotateY(calc((1 - var(--p, 1)) * -14deg)) scale(calc(0.86 + 0.14 * var(--p, 1))); will-change: transform; box-shadow: 0 50px 90px rgb(24 28 40 / 0.38); }
 .shot figcaption { margin-top: 26px; text-align: center; }
 
 .questions { padding-block: 4vh 20vh; }
@@ -150,7 +157,7 @@ input[type="range"]::-moz-range-thumb { width: 44px; height: 44px; border: 0; bo
 .questions details p { padding: 0 30px 30px; font-size: 1.125rem; max-width: 62ch; }
 
 /* Download: where the film ends. */
-.get { overflow: clip; text-align: center; padding-block: 5vh 0; --back: radial-gradient(74vmax 56vmax at 50% 26%, color-mix(in oklab, var(--accent) 27%, #0c0c0e), var(--night) 76%); }
+.get { overflow: clip; text-align: center; padding-block: 5vh 0; --back: radial-gradient(74vmax 56vmax at 50% 26%, color-mix(in oklab, var(--accent) 38%, #0c0c0e), var(--night) 76%); }
 .get .spot { width: min(78vw, 40svh); margin-inline: auto; }
 .get h2 { max-width: none; margin-top: 3vh; font-size: clamp(4.25rem, 15vw, 15rem); letter-spacing: -0.06em; line-height: 0.86; }
 .get .lead { margin: clamp(30px, 4.6vw, 76px) auto 38px; max-width: none; }

@@ -85,20 +85,26 @@
     vec2 c=p-.5; float r2=dot(c,c); vec2 d=c*(ca*(.25+r2*3.)+glitch*.02); vec3 a=vec3(texture(tx,p+d).r,texture(tx,p).g,texture(tx,p-d).b); vec3 b=vec3(texture(bl,p+d*1.5).r,texture(bl,p).g,texture(bl,p-d*1.5).b);
     vec3 x=(a+b*bloom)*expo; x*=1.-vig*smoothstep(.12,.62,r2*(1.+.2*abs(c.x))); x=tone(x); float l=dot(x,vec3(.2126,.7152,.0722)); x=max(mix(vec3(l),x,sat),0.); x*=fade; x=pow(x,vec3(1./2.2)); float g=hs(gl_FragCoord.xy*.731+seed*37.)-.5; x+=g*(grain*(1.-l*.6)+1./255.); o=vec4(x,1.); }`;
 
-  const LIVE = HEAD + `in vec2 u; out vec4 o; uniform sampler2D tx,bl; uniform float bloom; ${NOISE}
+  const LIVE = HEAD + `in vec2 u; out vec4 o; uniform sampler2D tx,bl; uniform float bloom; uniform vec4 box; ${NOISE}
   vec3 tone(vec3 x){ float m=max(x.r,max(x.g,x.b)); vec3 y=x/max(m,1e-5); float t=m<.62?m:.62+.38*(1.-exp(-(m-.62)/.38)); float w=clamp((m-2.6)*.09,0.,.6); return mix(y*t,vec3(t),w); }
-  void main(){ vec4 s=texture(tx,u); float a=min(s.a,1.); vec3 c=pow(tone(s.rgb),vec3(1./2.2))*(a>.004?pow(a,.5455):1.); vec3 b=tone(texture(bl,u).rgb*bloom); float l=max(b.r,max(b.g,b.b)); b*=pow(l+1e-5,1./2.2-1.); c+=b*(1.-a*.55); c+=(hs(gl_FragCoord.xy*.731)-.5)/255.*step(.004,a+l); o=vec4(min(c,1.),clamp(max(a,l*.25),0.,1.)); }`;
+  float lum(vec4 s){ return sqrt(min(max(s.r,max(s.g,s.b)),1.))+s.a; }
+  // Edges are smoothed here: where brightness or cover jumps, blend along the edge. Drawing several samples per pixel looks the same and costs most of a small graphics chip.
+  vec4 look(vec2 p){ vec4 s=texture(tx,p); float a=min(s.a,1.); return vec4(pow(tone(s.rgb),vec3(1./2.2))*(a>.004?pow(a,.5455):1.),a); }
+  vec4 edge(vec2 p){ vec2 q=1./vec2(textureSize(tx,0)); float m=lum(texture(tx,p)),nw=lum(texture(tx,p+vec2(-.5,.5)*q)),ne=lum(texture(tx,p+vec2(.5,.5)*q)),sw=lum(texture(tx,p+vec2(-.5,-.5)*q)),se=lum(texture(tx,p+vec2(.5,-.5)*q));
+    float lo=min(m,min(min(nw,ne),min(sw,se))),hi=max(m,max(max(nw,ne),max(sw,se))); if(hi-lo<max(.03,hi*.08)) return look(p);
+    vec2 d=vec2(sw+se-nw-ne,nw+sw-ne-se); float k=1./(min(abs(d.x),abs(d.y))+max((nw+ne+sw+se)*.03125,.0078)); d=clamp(d*k,-6.,6.)*q;
+    vec4 A=.5*(look(p-d*.1667)+look(p+d*.1667)),B=A*.5+.25*(look(p-d*.5)+look(p+d*.5)); float l=B.a+max(B.r,max(B.g,B.b)); return l<lo||l>hi?A:B; }
+  void main(){ vec4 s=edge(u); float a=s.a; vec3 c=s.rgb; vec2 e=smoothstep(vec2(0.),vec2(.16),(u-box.xy)/(box.zw-box.xy))*smoothstep(vec2(0.),vec2(.16),(box.zw-u)/(box.zw-box.xy)); vec3 b=tone(texture(bl,u).rgb*bloom*e.x*e.y); float l=max(b.r,max(b.g,b.b)); b*=pow(l+1e-5,1./2.2-1.); c+=b*(1.-a*.55); c+=(hs(gl_FragCoord.xy*.731)-.5)/255.*step(.004,a+l); o=vec4(min(c,1.),clamp(max(a,l*.25),0.,1.)); }`;
 
   window.Engine = function (canvas, FONT, opt = {}) {
-    let W = canvas.width, H = canvas.height; const g = canvas.getContext('webgl2', { alpha: !!opt.live, antialias: false, preserveDrawingBuffer: !opt.live, powerPreference: 'high-performance' });
+    let W = canvas.width, H = canvas.height; const g = canvas.getContext('webgl2', { alpha: !!opt.live, antialias: false, depth: !opt.live, stencil: false, preserveDrawingBuffer: !opt.live, powerPreference: 'high-performance' });
     if (!g || !g.getExtension('EXT_color_buffer_float')) throw new Error('This film needs WebGL 2 with float buffers'); g.getExtension('OES_texture_float_linear');
     const prog = (v, f) => { const p = g.createProgram(); for (const [k, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const x = g.createShader(k); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(x)); g.attachShader(p, x); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); const u = {}; for (let i = 0; i < g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i++) { const n = g.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = g.getUniformLocation(p, n); } return { p, u }; };
-    const P = { mesh: prog(VS, FS), quad: prog(VQ, FQ), bg: prog(VF, BG), add: prog(VF, ADD), down: prog(VF, DOWN), up: prog(VF, UP), ...(opt.live ? { live: prog(VF, LIVE) } : { post: prog(VF, POST) }) };
-    const target = (w, h, depth) => { const t = g.createTexture(), f = g.createFramebuffer(); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA16F, w, h); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); if (depth) { const d = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, d); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT24, w, h); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, d); } return { t, f, w, h }; };
-    let scene, acc, smooth, chain = [];
-    const drop = (x) => { if (!x) return; if (x.t) g.deleteTexture(x.t); (x.r || []).forEach((r) => g.deleteRenderbuffer(r)); g.deleteFramebuffer(x.f); };
-    const multisample = () => { const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); const r = [[g.RGBA16F, g.COLOR_ATTACHMENT0], [g.DEPTH_COMPONENT24, g.DEPTH_ATTACHMENT]].map(([kind, at]) => { const b = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, b); g.renderbufferStorageMultisample(g.RENDERBUFFER, Math.min(4, g.getParameter(g.MAX_SAMPLES)), kind, W, H); g.framebufferRenderbuffer(g.FRAMEBUFFER, at, g.RENDERBUFFER, b); return b; }); return { f, r }; };
-    const allocate = () => { [scene, acc, smooth, ...chain].forEach(drop); scene = target(W, H, !opt.live); acc = opt.live ? null : target(W, H); smooth = opt.live ? multisample() : null; chain = []; for (let i = 1; i <= (opt.live ? 6 : 7); i++) chain.push(target(Math.max(1, W >> i), Math.max(1, H >> i))); };
+    const P = { mesh: prog(VS, FS), quad: prog(VQ, FQ), down: prog(VF, DOWN), up: prog(VF, UP), ...(opt.live ? { live: prog(VF, LIVE) } : { bg: prog(VF, BG), add: prog(VF, ADD), post: prog(VF, POST) }) };
+    const target = (w, h, depth) => { const t = g.createTexture(), f = g.createFramebuffer(); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA16F, w, h); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); let d; if (depth) { d = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, d); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT24, w, h); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, d); } return { t, f, d, w, h }; };
+    let scene, acc, chain = [];
+    const drop = (x) => { if (!x) return; if (x.t) g.deleteTexture(x.t); if (x.d) g.deleteRenderbuffer(x.d); g.deleteFramebuffer(x.f); };
+    const allocate = () => { [scene, acc, ...chain].forEach(drop); scene = target(W, H, true); acc = opt.live ? null : target(W, H); chain = []; for (let i = opt.live ? 2 : 1; i <= (opt.live ? 6 : 7); i++) chain.push(target(Math.max(1, W >> i), Math.max(1, H >> i))); };
     allocate();
     const quad = g.createVertexArray(); g.bindVertexArray(quad); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     const upload = (m) => { const a = g.createVertexArray(); g.bindVertexArray(a); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, m.v, g.STATIC_DRAW); for (const k of [0, 1]) { g.enableVertexAttribArray(k); g.vertexAttribPointer(k, 3, g.FLOAT, false, 24, k * 12); } g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.ix, g.STATIC_DRAW); return { a, n: m.ix.length }; };
@@ -112,10 +118,10 @@
     };
     // ---- Textures: white shapes, the colour comes later ----
     const texture = (cv) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, cv); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); const e = g.getExtension('EXT_texture_filter_anisotropic'); if (e) g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
-    const page = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-    const iconTex = (name, weight = 1.8) => memo('i' + name + weight, () => { const Q = opt.live ? 256 : 512, [c, x] = page(Q, Q); x.scale(Q / 512, Q / 512); x.fillStyle = x.strokeStyle = '#fff'; if (name.startsWith('L:')) { const s = name.slice(2); x.font = `700 ${s.length > 2 ? 190 : s.length > 1 ? 250 : 320}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 256, 272); } else { x.translate(64, 64); x.scale(16, 16); x.lineWidth = weight; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(Ring.icons[name])); } return texture(c); });
+    const page = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: !!opt.live })]; }; // live: drawn by the processor, so handing it over never makes the graphics chip wait
+    const iconTex = (name, weight = 1.8) => memo('i' + name + weight, () => { const Q = opt.live ? 192 : 512, [c, x] = page(Q, Q); x.scale(Q / 512, Q / 512); x.fillStyle = x.strokeStyle = '#fff'; if (name.startsWith('L:')) { const s = name.slice(2); x.font = `700 ${s.length > 2 ? 190 : s.length > 1 ? 250 : 320}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 256, 272); } else { x.translate(64, 64); x.scale(16, 16); x.lineWidth = weight; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(Ring.icons[name])); } return texture(c); });
     const wordTex = (s, w) => memo('w' + w + s, () => {
-      const SZ = 300, pad = 40, [m, y] = page(8, 8); y.font = `${w} ${SZ}px ${FONT}`; const tr = -0.032 * SZ, ch = [...s]; let pen = 0; const L = ch.map((c, i) => { const wd = y.measureText(c).width, k = i ? y.measureText(ch[i - 1] + c).width - y.measureText(ch[i - 1]).width - wd : 0; pen += k; const o = { c, x: pen, w: wd }; pen += wd + tr; return o; });
+      const SZ = opt.live ? 120 : 300, pad = SZ / 7.5, [m, y] = page(8, 8); y.font = `${w} ${SZ}px ${FONT}`; const tr = -0.032 * SZ, ch = [...s]; let pen = 0; const L = ch.map((c, i) => { const wd = y.measureText(c).width, k = i ? y.measureText(ch[i - 1] + c).width - y.measureText(ch[i - 1]).width - wd : 0; pen += k; const o = { c, x: pen, w: wd }; pen += wd + tr; return o; });
       let at = pad; L.forEach((l) => { l.t = at; at += l.w + pad * 2; }); const k = Math.min(1, 8192 / at), hgt = Math.round(SZ * 1.5 * k), [c, x] = page(Math.ceil(at * k), hgt); x.scale(k, k); x.fillStyle = '#fff'; x.font = y.font; x.textBaseline = 'alphabetic'; L.forEach((l) => x.fillText(l.c, l.t, SZ * 1.08)); const tw = c.width / k, th = c.height / k;
       return { tex: texture(c), width: (pen - tr) / SZ, L: L.map((l) => ({ c: l.c, x: (l.x + l.w / 2) / SZ, w: (l.w + pad * 1.6) / SZ / 2, uv: [(l.t - pad * 0.8) / tw, 0, (l.t + l.w + pad * 0.8) / tw, 1] })), h: th / SZ / 2, up: (th / 2 - (th - SZ * 1.08)) / SZ };
     });
@@ -143,7 +149,8 @@
     G.screen = (p) => { const m = V, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15], q = point(m, p); return [q[0] / w * 0.5 + 0.5, q[1] / w * 0.5 + 0.5]; };
 
     const halton = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-    const full = (p, to, set) => { use(p); g.bindFramebuffer(g.FRAMEBUFFER, to ? to.f : null); g.viewport(0, 0, to ? to.w : W, to ? to.h : H); set(p.u); g.bindVertexArray(quad); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
+    let part = null; const cut = (w, h) => { if (part) { const x = Math.floor(part[0] * w), y = Math.floor(part[1] * h); g.scissor(x, y, Math.ceil(part[2] * w) - x, Math.ceil(part[3] * h) - y); } };
+    const full = (p, to, set) => { cut(to ? to.w : W, to ? to.h : H); use(p); g.bindFramebuffer(g.FRAMEBUFFER, to ? to.f : null); g.viewport(0, 0, to ? to.w : W, to ? to.h : H); set(p.u); g.bindVertexArray(quad); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
     const bind = (n, t) => { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, t); };
     const glow = (from, limit) => { g.disable(g.BLEND); let src = from; chain.forEach((d, i) => { full(P.down, d, (q) => { bind(0, src.t); g.uniform2f(q.px, 1 / src.w, 1 / src.h); g.uniform1f(q.th, i ? 0 : limit); }); src = d; });
       g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); for (let i = chain.length - 1; i > 0; i--) full(P.up, chain[i - 1], (q) => { bind(0, chain[i].t); g.uniform2f(q.px, 1 / chain[i].w, 1 / chain[i].h); g.uniform1f(q.k, 0.92); }); g.disable(g.BLEND); };
@@ -172,12 +179,15 @@
     G.shape = shape;
     G.resize = (w, h) => { if (w === W && h === H) return; canvas.width = G.W = W = w; canvas.height = G.H = H = h; allocate(); };
     // One smooth-edged picture of world(G) as seen by c = { eye, at, fov }, for drawing on top of a page.
-    G.live = function (c, world, bloom = 0.16) {
+    // Only the part of the canvas inside box [left, bottom, right, top] (0 to 1) is worked on, which is most of the speed. over(G) adds light on top, anywhere, without glow.
+    G.live = function (c, world, bloom = 0.16, box = [0, 0, 1, 1], over) {
+      box = box.map((v) => Math.max(0, Math.min(1, v))); if (box[2] <= box[0] || box[3] <= box[1]) return; part = box; g.enable(g.SCISSOR_TEST);
       const z = norm(sub(c.eye, c.at)), x = norm(cross([0, 1, 0], z)), y = cross(z, x); eye = c.eye; G.light = []; G.amb = 0.16;
       V = mul(persp(c.fov, W / H, 0.05, 200), [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]); cur = null;
-      g.bindFramebuffer(g.FRAMEBUFFER, smooth.f); g.viewport(0, 0, W, H); g.depthMask(true); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); world(G);
-      g.bindFramebuffer(g.READ_FRAMEBUFFER, smooth.f); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, scene.f); g.blitFramebuffer(0, 0, W, H, 0, 0, W, H, g.COLOR_BUFFER_BIT, g.NEAREST); g.disable(g.DEPTH_TEST); glow(scene, 0.62);
-      full(P.live, null, (q) => { bind(0, scene.t); bind(1, chain[0].t); g.uniform1i(q.tx, 0); g.uniform1i(q.bl, 1); g.uniform1f(q.bloom, bloom); }); bind(0, null);
+      g.bindFramebuffer(g.FRAMEBUFFER, scene.f); g.viewport(0, 0, W, H); cut(W, H); g.depthMask(true); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); world(G);
+      g.disable(g.DEPTH_TEST); if (bloom > 0.001) glow(scene, 0.62);
+      full(P.live, null, (q) => { bind(0, scene.t); bind(1, chain[0].t); g.uniform1i(q.tx, 0); g.uniform1i(q.bl, 1); g.uniform1f(q.bloom, bloom); g.uniform4fv(q.box, box); });
+      part = null; g.disable(g.SCISSOR_TEST); if (over) { g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); over(G); } bind(0, null);
     };
     return G;
   };

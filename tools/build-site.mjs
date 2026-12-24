@@ -60,7 +60,7 @@ const html = `<!DOCTYPE html>
     <div class="screen">
       ${spot('film')}
       <div class="tilt" data-rise>
-        <video controls playsinline preload="metadata" poster="media/poster.jpg" width="2560" height="1440" aria-label="Ring Menu launch film. Animated, with sound and no spoken words."><source src="media/ring-menu-launch.mp4" type="video/mp4" media="(min-width: 1200px)"><source src="media/ring-menu-launch-1080.mp4" type="video/mp4"><a href="media/ring-menu-launch.mp4">Download the film</a></video>
+        <video controls playsinline preload="none" poster="media/poster.jpg" width="2560" height="1440" aria-label="Ring Menu launch film. Animated, with sound and no spoken words."><source src="media/ring-menu-launch.mp4" type="video/mp4" media="(min-width: 1200px)"><source src="media/ring-menu-launch-1080.mp4" type="video/mp4"><a href="media/ring-menu-launch.mp4">Download the film</a></video>
         <button type="button" class="key key--main play" hidden>${icon('play')}Play with sound</button>
       </div>
     </div>
@@ -87,6 +87,7 @@ const html = `<!DOCTYPE html>
 </section>
 
 <section class="scene apps" id="apps">
+  <div class="washes" aria-hidden="true"><i class="on"></i><i></i></div>
   <div class="pin">
     <div class="wrap">
       <div class="words">
@@ -157,9 +158,10 @@ const html = `<!DOCTYPE html>
 </main>
 
 <footer><p class="wrap">An independent app for Windows, not made by or connected with Microsoft, Autodesk, Adobe or any other company named here. App names are trademarks of their owners.</p></footer>
-<canvas id="anywhere" aria-hidden="true"></canvas>
+<canvas id="anywhere" aria-hidden="true" hidden></canvas>
 <script src="ring.js"></script>
 <script src="engine.js"></script>
+<script src="warm.js"></script>
 <script src="stage.js"></script>
 <script src="site.js"></script>
 <script src="page.js"></script>
