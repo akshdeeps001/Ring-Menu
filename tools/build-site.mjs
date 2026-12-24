@@ -1,6 +1,6 @@
 // node tools/build-site.mjs   writes website/index.html. Run it again whenever the exe changes: the page prints its size and SHA-256.
 import fs from 'node:fs'; import '../website/ring.js'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
-const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = '', exe = fs.readFileSync(root + 'download/RingMenu.exe'), sha = crypto.createHash('sha256').update(exe).digest('hex'), kb = Math.round(exe.length / 1024);
+const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = 'https://ring-menu.vercel.app/', exe = fs.readFileSync(root + 'download/RingMenu.exe'), sha = crypto.createHash('sha256').update(exe).digest('hex'), kb = Math.round(exe.length / 1024);
 const slots = [['Watch', 'play', '#film'], ['Try it', 'ring', '#try'], ['What it holds', 'layers', '#holds'], [null, 'keyboard'], [null, 'folder'], [null, 'globe'], ['Settings', 'palette', '#setup'], ['Questions', 'help', '#questions']];
 const f = (n) => n.toFixed(1), slices = slots.map(([label, icon, to], i) => {
   const a = R.mid(i, 8), x = 490 * Math.cos(a), y = 490 * Math.sin(a), d = R.slice(0, 0, i, 8, 600, 380, 14, 12), ty = label ? y - 14 : y;

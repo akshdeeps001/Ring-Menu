@@ -4,6 +4,7 @@ A small Windows app: hold the middle mouse button and a ring of your shortcuts o
 
 Slices can open apps, files, folders and websites, press keys, type text, run several things at once or open another ring. The ring can change with the app in front; 28 ready-made rings are included, from browsers and Office to AutoCAD, Premiere Pro, After Effects and Filmora.
 
+- **Site and film:** https://ring-menu.vercel.app
 - **Download:** [`RingMenu/RingMenu.exe`](RingMenu/RingMenu.exe). No installer; needs Windows 10 or 11. The exe isn't code-signed, so Windows may show a SmartScreen warning the first time.
 - **How to use it:** [`RingMenu/README.md`](RingMenu/README.md)
 
