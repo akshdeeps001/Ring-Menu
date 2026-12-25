@@ -222,7 +222,7 @@ def test_mouse():
     check('other buttons are untouched', wait(lambda: 'press 1' in t.text() and 'press 3' in t.text()), t.text())
     for _ in range(10):
         x('click', 2)
-    check('ten quick clicks all arrive', wait(lambda: t.text().count('press 2') == 10), t.text())
+    check('ten quick clicks all arrive', wait(lambda: t.text().count('release 2') == 10), t.text())
     move(CX, CY)
     x('mousedown', 2)
     opened()
@@ -690,7 +690,7 @@ for name, f in list(globals().items()):
             x('keyup', k)
         for b in (1, 2, 3, 8):
             x('mouseup', b)
-        sh('pkill', '-f', '/ring-menu')
+        sh('pkill', '-f', '/ring-menu( |$)')
         time.sleep(0.3)
 print('\n%d passed, %d failed' % (len(passed), len(failed)))
 sys.exit(bool(failed))
