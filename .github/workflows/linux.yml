@@ -5,7 +5,7 @@ on:
     paths: ['linux/**', 'tools/build-linux.mjs', 'tools/release-linux.mjs', 'website/ring.js', '.github/workflows/linux.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   x11:
     strategy:
@@ -24,10 +24,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "${{ matrix.os }}-${{ strategy.job-index }}", path: "out" }
-      - if: always() # temporary
-        run: |
-          cp log.txt out/; mkdir -p /tmp/r/r && cd /tmp/r && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
-          cp -r $GITHUB_WORKSPACE/out/. r/ && git add -A && git commit -qm "$GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/results-${{ strategy.job-index }}
   wayland:
     strategy:
       fail-fast: false
@@ -44,10 +40,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "wayland-${{ matrix.session }}", path: "out" }
-      - if: always() # temporary
-        run: |
-          cp log.txt out/; mkdir -p /tmp/r/r && cd /tmp/r && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
-          cp -r $GITHUB_WORKSPACE/out/. r/ && git add -A && git commit -qm "$GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/results-${{ matrix.id }}
   distros:
     strategy:
       fail-fast: false
@@ -66,7 +58,3 @@ jobs:
         with: { node-version: 24 }
       - run: bash linux/test/run.sh out first_run mouse hotkey keys_and_text windows_and_recent editor > log.txt 2>&1; code=$?; cat log.txt; exit $code
         shell: bash
-      - if: always() # temporary
-        run: |
-          cp log.txt out/; mkdir -p /tmp/r/r && cd /tmp/r && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
-          cp -r $GITHUB_WORKSPACE/out/. r/ && git add -A && git commit -qm "$GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/results-${{ matrix.id }}
