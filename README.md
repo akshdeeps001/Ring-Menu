@@ -5,7 +5,7 @@ A small Windows app: hold the middle mouse button and a ring of your shortcuts o
 Slices can open apps, files, folders and websites, press keys, type text, run several things at once or open another ring. The ring can change with the app in front; 28 ready-made rings are included, from browsers and Office to AutoCAD, Premiere Pro, After Effects and Filmora.
 
 - **Site and film:** https://ring-menu.vercel.app
-- **Download:** [`RingMenu/RingMenu.exe`](RingMenu/RingMenu.exe). No installer; needs Windows 10 or 11. The exe isn't code-signed, so Windows may show a SmartScreen warning the first time.
+- **Download:** [RingMenu.exe](https://github.com/akshdeeps001/Ring-Menu/releases/latest/download/RingMenu.exe) ![Downloads](https://img.shields.io/github/downloads/akshdeeps001/Ring-Menu/total?label=downloads&color=fdb93a). No installer; needs Windows 10 or 11. The exe isn't code-signed, so Windows may show a SmartScreen warning the first time.
 - **How to use it:** [`RingMenu/README.md`](RingMenu/README.md)
 
 ## What is here
@@ -24,6 +24,6 @@ The app keeps your shortcuts in `shortcuts.json` and `icons/` next to the exe or
 1. Raise `AssemblyVersion` in `RingMenu/src/App.cs`, quit Ring Menu from its tray icon and run `RingMenu\build.cmd`.
 2. Run `node tools/release.mjs "What is new"`. It copies the exe to the site, signs it and writes `website/update.json`.
 3. Run `node tools/check.mjs page`.
-4. Commit and push. Copies from version 2.3 on find the update within a day.
+4. Commit and push. GitHub publishes the new version as a release, which the download button uses, and copies from version 2.3 on find the update within a day.
 
 Signing needs the private key in `.ring-menu\signing-key.pem` in the maker's user folder. It is not in this repository; keep a backup.
