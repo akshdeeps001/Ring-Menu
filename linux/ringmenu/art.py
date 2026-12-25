@@ -294,6 +294,7 @@ class Ring:
         else:
             cr.new_path()
             cr.arc(x, y, size / 2 - 1, 0, TAU)
+            cr.close_path()
             cr.set_source_rgb(*ink)
             cr.set_line_width(1.5)
             cr.stroke()

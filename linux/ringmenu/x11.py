@@ -54,6 +54,18 @@ class EventMask(C.Structure):
     _fields_ = [('device', C.c_int), ('mask_len', C.c_int), ('mask', C.POINTER(C.c_ubyte))]
 
 
+class AnyClass(C.Structure):
+    _fields_ = [('type', C.c_int), ('source', C.c_int)]
+
+
+class AxisClass(C.Structure):
+    _fields_ = [('type', C.c_int), ('source', C.c_int), ('number', C.c_int), ('label', UL), ('min', C.c_double), ('max', C.c_double), ('value', C.c_double), ('resolution', C.c_int), ('mode', C.c_int)]
+
+
+class DeviceInfo(C.Structure):
+    _fields_ = [('id', C.c_int), ('name', C.c_char_p), ('use', C.c_int), ('attachment', C.c_int), ('enabled', C.c_int), ('count', C.c_int), ('classes', C.POINTER(C.POINTER(AnyClass)))]
+
+
 class KeyboardState(C.Structure):
     _fields_ = [('group', C.c_ubyte), ('locked_group', C.c_ubyte), ('base_group', C.c_ushort), ('latched_group', C.c_ushort), ('mods', C.c_ubyte), ('base_mods', C.c_ubyte),
                 ('latched_mods', C.c_ubyte), ('locked_mods', C.c_ubyte), ('compat', C.c_ubyte), ('grab_mods', C.c_ubyte), ('compat_grab', C.c_ubyte), ('lookup', C.c_ubyte), ('compat_lookup', C.c_ubyte), ('buttons', C.c_ushort)]
@@ -75,7 +87,7 @@ I, IP, ULP = C.c_int, C.POINTER(C.c_int), C.POINTER(UL)
 HANDLER = C.CFUNCTYPE(I, PTR, C.POINTER(ErrorEvent))
 X = _library('libX11.so.6', {
     'XInitThreads': (I,), 'XOpenDisplay': (PTR, C.c_char_p), 'XDefaultRootWindow': (UL, PTR), 'XConnectionNumber': (I, PTR), 'XPending': (I, PTR), 'XNextEvent': (I, PTR, C.POINTER(Event)),
-    'XSync': (I, PTR, I), 'XFlush': (I, PTR), 'XFree': (I, PTR), 'XSetErrorHandler': (PTR, PTR), 'XInternAtom': (UL, PTR, C.c_char_p, I),
+    'XDisplayWidth': (I, PTR, I), 'XSync': (I, PTR, I), 'XFlush': (I, PTR), 'XFree': (I, PTR), 'XSetErrorHandler': (PTR, PTR), 'XInternAtom': (UL, PTR, C.c_char_p, I),
     'XGrabButton': (I, PTR, C.c_uint, C.c_uint, UL, I, C.c_uint, I, I, UL, UL), 'XUngrabButton': (I, PTR, C.c_uint, C.c_uint, UL), 'XUngrabPointer': (I, PTR, UL), 'XAllowEvents': (I, PTR, I, UL),
     'XGrabKey': (I, PTR, I, C.c_uint, UL, I, I, I), 'XUngrabKey': (I, PTR, I, C.c_uint, UL),
     'XQueryPointer': (I, PTR, UL, ULP, ULP, IP, IP, IP, IP, C.POINTER(C.c_uint)), 'XGetEventData': (I, PTR, C.POINTER(Cookie)), 'XFreeEventData': (None, PTR, C.POINTER(Cookie)),
@@ -83,7 +95,8 @@ X = _library('libX11.so.6', {
     'XkbKeycodeToKeysym': (UL, PTR, C.c_ubyte, C.c_uint, C.c_uint), 'XkbGetState': (I, PTR, C.c_uint, C.POINTER(KeyboardState)), 'XkbSetDetectableAutoRepeat': (I, PTR, I, IP),
     'XDisplayKeycodes': (I, PTR, IP, IP), 'XGetKeyboardMapping': (ULP, PTR, C.c_ubyte, I, IP), 'XChangeKeyboardMapping': (I, PTR, I, I, ULP, I),
     'XGetWindowProperty': (I, PTR, UL, UL, C.c_long, C.c_long, I, UL, ULP, IP, ULP, ULP, C.POINTER(PTR)), 'XSendEvent': (I, PTR, UL, I, C.c_long, C.POINTER(Event))})
-XI = _library('libXi.so.6', {'XISelectEvents': (I, PTR, UL, C.POINTER(EventMask), I), 'XIQueryVersion': (I, PTR, IP, IP)})
+XI = _library('libXi.so.6', {'XISelectEvents': (I, PTR, UL, C.POINTER(EventMask), I), 'XIQueryVersion': (I, PTR, IP, IP),
+                              'XIQueryDevice': (C.POINTER(DeviceInfo), PTR, I, IP), 'XIFreeDeviceInfo': (None, PTR)})
 TEST = _library('libXtst.so.6', {'XTestFakeKeyEvent': (I, PTR, C.c_uint, I, UL)})
 try:
     SAVER = _library('libXss.so.1', {'XScreenSaverQueryInfo': (I, PTR, UL, C.POINTER(IdleInfo))})
@@ -128,7 +141,8 @@ class Trigger(threading.Thread):
         op, a, b = C.c_int(), C.c_int(), C.c_int()
         major, minor = C.c_int(2), C.c_int(2)
         self.raw = bool(X.XQueryExtension(self.d, b'XInputExtension', C.byref(op), C.byref(a), C.byref(b))) and XI.XIQueryVersion(self.d, C.byref(major), C.byref(minor)) == 0
-        self.xi = op.value
+        self.xi, self.axes, self.first = op.value, {}, {}
+        self.wide = X.XDisplayWidth(self.d, 0)
         X.XkbSetDetectableAutoRepeat(self.d, 1, None)
         self._watch(False)
         self.start()
@@ -224,7 +238,7 @@ class Trigger(threading.Thread):
                     n = 0
                     for axis in (0, 1):
                         if r.valuators.mask[0] & (1 << axis):
-                            moved += abs(r.valuators.values[n])
+                            moved += self._distance(r.source, axis, r.valuators.values[n])
                             n += 1
                 X.XFreeEventData(self.d, C.byref(e.cookie))
                 self.moved += moved
@@ -236,6 +250,7 @@ class Trigger(threading.Thread):
                 self.scrolled(1 if b == 4 else -1)
             elif self.button and b == self.button[0] and not self.held and not self.waiting:
                 if self.sync:
+                    self.axes, self.first = {}, {}
                     self.waiting, self.moved, self.until = True, 0.0, time.monotonic() + HOLD
                     self._watch(True)
                 else:
@@ -249,6 +264,25 @@ class Trigger(threading.Thread):
                 self.hotkey()
         elif e.type == KEY_RELEASE and self.key and e.button.button == self.key[0]:
             self.key_held = False
+
+    def _distance(self, device, axis, value):
+        """How far a motion went, in pixels. Mice send steps; tablets, touchscreens and virtual machines send positions in units of their own."""
+        if device not in self.axes:
+            self.axes[device], n = {}, C.c_int()
+            info = XI.XIQueryDevice(self.d, device, C.byref(n))
+            if info:
+                for i in range(info[0].count if n.value else 0):
+                    if info[0].classes[i].contents.type == 2:
+                        a = C.cast(info[0].classes[i], C.POINTER(AxisClass)).contents
+                        if a.mode == 1 and a.max > a.min:
+                            self.axes[device][a.number] = self.wide / (a.max - a.min)
+                XI.XIFreeDeviceInfo(info)
+        scale = self.axes[device].get(axis)
+        if scale is None:
+            return abs(value)
+        last = self.first.get((device, axis), value)
+        self.first[device, axis] = value
+        return abs(value - last) * scale
 
     def _decide(self, ours):
         self.waiting = False

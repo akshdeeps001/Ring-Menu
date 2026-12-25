@@ -3,6 +3,7 @@ import sys
 
 import gi
 gi.require_version('Gtk', '3.0')
+gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, GLib, Gtk
 
 name, log = sys.argv[1], open(sys.argv[2], 'a', buffering=1, encoding='utf-8')

@@ -124,9 +124,11 @@ def move(px, py):
 
 def slide(px, py, steps=6):
     loc = dict(l.split('=') for l in x('getmouselocation', '--shell').split())
-    ax, ay = int(loc['X']), int(loc['Y'])
+    ax, ay = lx, ly = int(loc['X']), int(loc['Y'])
     for s in range(1, steps + 1):
-        move(ax + (px - ax) * s // steps, ay + (py - ay) * s // steps)
+        nx, ny = ax + (px - ax) * s // steps, ay + (py - ay) * s // steps
+        x('mousemove_relative', '--', nx - lx, ny - ly)            # moves as a mouse does; plain mousemove jumps
+        lx, ly = nx, ny
         time.sleep(0.012)
 
 

@@ -23,6 +23,8 @@ CSS = '''
 .rm button:checked, .rm button.main { background: %(accent)s; border-color: %(accent)s; color: %(on)s; }
 .rm button:focus, .rm check:focus { outline: 2px solid %(accent)s; outline-offset: 1px; }
 .rm button:disabled { opacity: .5; }
+.rm check { background: %(field)s; border: 1px solid %(dim)s; box-shadow: none; min-width: 16px; min-height: 16px; }
+.rm check:checked { background: %(accent)s; border-color: %(accent)s; color: %(on)s; }
 .rm entry, .rm textview, .rm textview text { background: %(field)s; color: %(text)s; caret-color: %(text)s; box-shadow: none; }
 .rm entry, .rm .box { border: 1px solid %(edge)s; border-radius: 6px; background: %(field)s; }
 .rm entry { padding: 7px 10px; min-height: 20px; }
@@ -259,11 +261,11 @@ class Editor:
         return s
 
     @staticmethod
-    def _part(text, w):
+    def _part(text, w, field=None):
         """A caption with what it belongs to, shown and hidden together."""
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5, margin_top=10)
         l = label(text, 'dim')
-        l.set_mnemonic_widget(w)
+        l.set_mnemonic_widget(field or w)
         b.pack_start(l, False, False, 0)
         b.pack_start(w, False, False, 0)
         return b
@@ -284,7 +286,7 @@ class Editor:
         self.keys.connect('focus-out-event', lambda *_: self.core.resume_hotkey() or False)
         self.keys.connect('key-press-event', self._keys_pressed)
         self.target_part, self.args_part = self._part('Opens', self.target), self._part('Arguments (optional)', self.args)
-        self.keys_part, self.text_part = self._part('Keys to press', self.keys), self._part('Text to type (a new line presses Enter)', frame)
+        self.keys_part, self.text_part = self._part('Keys to press', self.keys), self._part('Text to type (a new line presses Enter)', frame, self.body)
         self.kind = label('', 'dim', wrap=True)
         self.inside = button('', lambda: self.current and self.go_inside(self.current))
         self.inside.set_halign(Gtk.Align.START)
@@ -306,7 +308,7 @@ class Editor:
         row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         row.pack_start(self.hotkey, False, False, 0)
         row.pack_start(self.hotkey_note, False, False, 0)
-        self.hotkey_part = self._part('Open with the keyboard', row)
+        self.hotkey_part = self._part('Open with the keyboard', row, self.hotkey)
         self.mouse_note = label('', 'dim', 'small', wrap=True)
         if x11:
             mouse = self._choices([('middle', 'Hold middle button'), ('back', 'Back button'), ('forward', 'Forward button'), ('ctrl-right', 'Ctrl + right-click'), ('off', 'Off')], c.mouse, self._mouse)
