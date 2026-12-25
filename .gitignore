@@ -8,3 +8,7 @@ launch-video/parts/
 RingMenu/RingMenu.exe.old
 RingMenu/RingMenu.exe.new
 *.pem
+
+# Built by tools/build-linux.mjs
+linux/ring-menu
+__pycache__/
