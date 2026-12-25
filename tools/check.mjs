@@ -1,5 +1,5 @@
 // node tools/check.mjs [page | film]   tries the site and the film in a hidden browser; pictures go to a temporary folder
-import { text, versionOf } from './release.mjs'; import { linuxText, installer } from './release-linux.mjs'; import { build, linuxVersion } from './build-linux.mjs'; import { serve, chrome } from '../launch-video/chrome.mjs'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import { text, versionOf } from './release.mjs'; import { linuxText, installer } from './release-linux.mjs'; import { build, linuxVersion } from './build-linux.mjs'; import { serve, chrome } from '../launch-video/chrome.mjs'; import fs from 'node:fs'; import zlib from 'node:zlib'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, ''), SP = fs.mkdtempSync(path.join(os.tmpdir(), 'ring-menu-check-')); console.log('pictures in', SP);
 const s = await serve(root), u = `http://127.0.0.1:${s.port}/website/`, log = (n, ok, x = '') => console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== '' ? '  ' + x : '')), nap = (t) => new Promise((r) => setTimeout(r, t));
 const size = (c, w, h) => c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
@@ -38,6 +38,16 @@ async function frames() {
   const e = await d.run(`(async()=>{ await ready; const v=document.createElement('video'); v.muted=true; v.src='/website/media/ring-menu-launch.mp4'; await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no}); const o=document.createElement('canvas'); o.width=480;o.height=270; const g=o.getContext('2d',{willReadFrequently:true}), px=(src)=>{g.drawImage(src,0,0,480,270);return g.getImageData(0,0,480,270).data}, out=[]; for(const f of [80,300,520,700,760,960,1079,1080,1200,1500,1700,1800,2000]){ v.currentTime=(f+0.5)/60; await new Promise(r=>v.onseeked=r); const a=px(v).slice(); draw(f/60); const b=px(cv); let e=0; for(let i=0;i<a.length;i++) e+=Math.abs(a[i]-b[i]); out.push(+(e/a.length).toFixed(1)); } return out; })()`); log('every sampled frame matches the drawing', Math.max(...e) < 5, 'difference 0 to 255: ' + e.join(' ')); await d.close();
 }
 const films = async () => { await film('ring-menu-launch.mp4', 1440); await film('ring-menu-launch-1080.mp4', 1080); await frames(); };
+// The page behind a shared ring. The ring is raw deflate in base64url, as RingMenu/src/Sharing.cs writes it.
+async function shared() {
+  const c = await chrome(1280, 800), code = (o) => zlib.deflateRawSync(Buffer.from(JSON.stringify(o))).toString('base64url'), page = `http://127.0.0.1:${s.port}/website/add/index.html#`, title = () => c.run("document.getElementById('title').textContent"); await size(c, 1280, 800);
+  // The page uses addresses from the root of the site, so it's served from there.
+  const top = await serve(root + '/website'), at = page.replace(String(s.port), String(top.port)).replace('/website/add', '/add'), good = code({ ringMenu: 1, name: '<b>Mine</b>', shortcuts: [{ name: 'Find', target: 'keys:Ctrl+F' }, { name: 'In', target: 'ring:', items: [{ name: 'Hi', target: 'text:<img src=x onerror=window.bad=1>' }] }] });
+  await c.goto(at + good); await nap(600); await shot(c, 'shared'); log('a shared ring is shown as plain text', (await title()) === '<b>Mine</b>' && (await c.run("document.querySelectorAll('.slices li').length")) === 3 && !(await c.run('window.bad||0')));
+  log('its button hands the ring to the app', (await c.run("document.getElementById('add').getAttribute('href')")) === 'ringmenu:' + good);
+  await c.run("location.hash='nonsense'"); await nap(300); log('a broken link says so', (await title()) === 'This link has no ring in it' && (await c.run("document.getElementById('actions').hidden")));
+  log('no errors on that page', !c.logs.length, c.logs.join(' | ')); await c.close(); top.server.close();
+}
 async function rest() {
   const got = Buffer.from(await (await fetch(u + 'download/RingMenu.exe')).arrayBuffer()), sha = crypto.createHash('sha256').update(got).digest('hex'), page = fs.readFileSync(root + '/website/index.html', 'utf8');
   log('download matches the app and the printed SHA-256', page.includes(sha) && got.equals(fs.readFileSync(root + '/RingMenu/RingMenu.exe')));
@@ -50,4 +60,4 @@ async function rest() {
   const miss = []; for (const [, f] of page.matchAll(/(?:src|href|poster|content)="((?:media|download)\/[^"]+|[a-z]+\.(?:js|css))"/g)) if ((await fetch(u + f, { method: 'GET' })).status !== 200) miss.push(f); log('every linked file exists', !miss.length, miss.join());
   const c = await chrome(); await c.goto(u); for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1024, 700], [1280, 800], [1920, 1080]]) { await size(c, w, h); await nap(250); const o = await c.run('document.documentElement.scrollWidth-innerWidth'), hero = await c.run("(()=>{const a=document.querySelector('.actions').getBoundingClientRect();return Math.round(a.bottom)})()"); log(`${w} x ${h}`, o <= 0 && (w < 961 || hero < h), 'buttons end at ' + hero); await shot(c, 'w' + w); } await c.close();
 }
-const r = await Promise.allSettled(process.argv[2] === "film" ? [films()] : process.argv[2] === "page" ? [demo(), rest()] : [demo(), films(), rest()]); r.forEach((x) => x.status === 'rejected' && console.log('FAIL', x.reason.message)); s.server.close();
+const r = await Promise.allSettled(process.argv[2] === "film" ? [films()] : process.argv[2] === "page" ? [demo(), rest(), shared()] : [demo(), films(), rest(), shared()]); r.forEach((x) => x.status === 'rejected' && console.log('FAIL', x.reason.message)); s.server.close();

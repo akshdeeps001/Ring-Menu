@@ -29,7 +29,7 @@ namespace RingMenu
         public override string ToString() { return Name; }   // what screen readers announce
     }
 
-    class Editor
+    partial class Editor
     {
         class Level { public List<Shortcut> Items; public string Title; public bool Multi; }
 
@@ -42,7 +42,7 @@ namespace RingMenu
         readonly TextBox search, nameBox, targetBox, argsBox, keysBox, textBody, hotkey;
         readonly ListBox results;
         readonly TextBlock empty, kindText, hotkeyNote, addTitle, where, howTo;
-        readonly FrameworkElement addPanel, editPanel, settingsPanel, targetPart, argsPart, keysPart, textPart, crumb;
+        readonly FrameworkElement addPanel, editPanel, settingsPanel, sharePanel, guidePanel, targetPart, argsPart, keysPart, textPart;
         readonly Panel rings, sliceColors;
         readonly Button inside, tryIt, resetIcon, up, removeRing, addFolder, addCancel;
         readonly CheckBox startup;
@@ -71,7 +71,8 @@ namespace RingMenu
             addTitle = Find<TextBlock>("AddTitle"); where = Find<TextBlock>("Where"); howTo = Find<TextBlock>("HowTo");
             addPanel = Find<FrameworkElement>("AddPanel"); editPanel = Find<FrameworkElement>("EditPanel"); settingsPanel = Find<FrameworkElement>("SettingsPanel");
             targetPart = Find<FrameworkElement>("TargetPart"); argsPart = Find<FrameworkElement>("ArgsPart"); keysPart = Find<FrameworkElement>("KeysPart");
-            textPart = Find<FrameworkElement>("TextPart"); crumb = Find<FrameworkElement>("Crumb");
+            textPart = Find<FrameworkElement>("TextPart");
+            sharePanel = Find<FrameworkElement>("SharePanel"); guidePanel = Find<FrameworkElement>("GuidePanel");
             rings = Find<Panel>("Rings"); sliceColors = Find<Panel>("SliceColors");
             inside = Find<Button>("Inside"); tryIt = Find<Button>("Try"); resetIcon = Find<Button>("ResetIcon"); up = Find<Button>("Up");
             removeRing = Find<Button>("RemoveRing"); addFolder = Find<Button>("AddFolder"); addCancel = Find<Button>("AddCancel");
@@ -87,18 +88,26 @@ namespace RingMenu
             WireAdding();
             WireEditing();
             WireSettings();
+            WireSharing();
+            WireMoreSettings();
+            WireGuide();
 
             win.SourceInitialized += delegate { TitleBar(); };
             Action<string> iconReady = delegate(string key)
             {
                 ring.InvalidateVisual();
-                IEnumerable<Pick> shown = results.ItemsSource as IEnumerable<Pick>;
-                if (shown != null) foreach (Pick p in shown) if (p.IconKey == key) p.Refresh();
+                foreach (ListBox list in new[] { results, Find<ListBox>("ShareList") })
+                {
+                    IEnumerable<Pick> shown = list.ItemsSource as IEnumerable<Pick>;
+                    if (shown != null) foreach (Pick p in shown) if (p.IconKey == key) p.Refresh();
+                }
+                ShowGuideIcon(key);
             };
             Icons.Changed += iconReady;
             win.Closing += delegate { Commit(); };
             app.Updates.Changed += ShowUpdates;
-            win.Closed += delegate { Icons.Changed -= iconReady; app.Updates.Changed -= ShowUpdates; app.ResumeHotkey(); };
+            app.Sync.Changed += ShowSync;
+            win.Closed += delegate { Icons.Changed -= iconReady; app.Updates.Changed -= ShowUpdates; app.Sync.Changed -= ShowSync; EndGuide(); app.ResumeHotkey(); };
 
             path.Push(new Level { Items = app.Config.Items, Title = "My ring" });
             ShowRing();
@@ -110,9 +119,7 @@ namespace RingMenu
         {
             Theme t = Theme.For(app.Config);
             ring.Theme = t;
-            Dictionary<string, Color> map = new Dictionary<string, Color> {
-                { "Page", t.Page }, { "Text", t.Text }, { "Dim", t.Dim }, { "Edge", t.Edge }, { "Field", t.Field }, { "Accent", t.Accent }, { "OnAccent", t.OnAccent } };
-            foreach (KeyValuePair<string, Color> p in map) win.Resources[p.Key] = new SolidColorBrush(p.Value);
+            t.Paint(win.Resources);
             ring.InvalidateVisual();
             TitleBar();
         }
@@ -124,7 +131,8 @@ namespace RingMenu
         static Visibility If(bool shown) { return shown ? Visibility.Visible : Visibility.Collapsed; }
         void ShowPanel(FrameworkElement p)
         {
-            foreach (FrameworkElement f in new[] { addPanel, editPanel, settingsPanel }) f.Visibility = If(f == p);
+            foreach (FrameworkElement f in new[] { addPanel, editPanel, settingsPanel, sharePanel, guidePanel }) f.Visibility = If(f == p);
+            if (p != guidePanel) EndGuide();
         }
 
         // ---- Which ring is being edited ----
@@ -168,11 +176,10 @@ namespace RingMenu
             rings.Children.Add(add);
 
             bool nested = path.Count > 1;
-            crumb.Visibility = If(nested || appRing != null);
             up.Visibility = If(nested);
             removeRing.Visibility = If(!nested && appRing != null);
             where.Text = nested ? string.Join("  \u203A  ", path.Reverse().Select(delegate(Level l) { return l.Title; }).ToArray())
-                : appRing != null ? "Replaces My ring in " + appRing.Name : "";
+                : appRing != null ? "Replaces My ring in " + appRing.Name : "Opens everywhere" + (app.Config.AppRings.Count > 0 ? " else" : "");
             Select(-1);
         }
         void AddRingTab(string name, AppRing r)
@@ -238,7 +245,12 @@ namespace RingMenu
             win.PreviewDrop += delegate(object s, DragEventArgs e)
             {
                 e.Handled = true;
-                foreach (string t in Dropped(e.Data)) if (!Add(Shortcut.From(t))) break;
+                foreach (string t in Dropped(e.Data))
+                {
+                    if (t.EndsWith(SharedRing.Extension, StringComparison.OrdinalIgnoreCase)) { ReceiveFile(t); break; }
+                    if (SharedRing.IsLink(t)) { Receive(t); break; }
+                    if (!Add(Shortcut.From(t))) break;
+                }
             };
         }
         bool Sure(string question) { return MessageBox.Show(win, question, "Ring Menu", MessageBoxButton.OKCancel) == MessageBoxResult.OK; }
@@ -296,6 +308,7 @@ namespace RingMenu
                 if (choosingApp) d.Filter = "Programs|*.exe";
                 if (d.ShowDialog(win) != true) return;
                 if (choosingApp) AddAppRing(Shortcut.ProgramName(d.FileName) ?? Path.GetFileNameWithoutExtension(d.FileName), Path.GetFileName(d.FileName));
+                else if (d.FileName.EndsWith(SharedRing.Extension, StringComparison.OrdinalIgnoreCase)) ReceiveFile(d.FileName);
                 else Add(Shortcut.From(d.FileName));
             };
             addFolder.Click += delegate
@@ -361,6 +374,11 @@ namespace RingMenu
             yield return NewKind("Open together", "Opens several at once", Shortcut.MultiTarget);
             yield return NewKind("Press keys", "Such as Ctrl + C", Shortcut.KeysPrefix);
             yield return NewKind("Type text", "Such as a common reply", Shortcut.TextPrefix);
+            yield return NewKind("Clipboard history", "Paste what you copied", Shortcut.ClipboardTarget);
+            yield return NewKind("Window layouts", "Halves, corners, setups", Shortcut.LayoutsTarget);
+            yield return NewKind("Selected text", "Search, translate, capitals", Shortcut.SelectionTarget);
+            yield return NewKind("Music", "What's playing, with controls", Shortcut.MusicTarget);
+            yield return NewKind("Timer", "5 minutes to an hour", Shortcut.TimersTarget);
             yield return NewKind("Open windows", "Fills itself", Shortcut.WindowsTarget);
             yield return NewKind("Recent files", "Fills itself", Shortcut.RecentTarget);
             if (appRing != null) yield return NewKind("My ring", "Your main ring", Shortcut.MainTarget);
@@ -412,13 +430,17 @@ namespace RingMenu
             else
             {
                 string url = Shortcut.ParseAddress(q);
-                if (url != null) list.Add(new Pick { Name = url, Detail = "Website", Glyph = "\uE774", Chosen = delegate { Add(Shortcut.From(url)); } });
+                if (SharedRing.IsLink(q)) list.Add(new Pick { Name = "Add the ring in this link", Detail = "Shared ring", Glyph = "\uEA3A", Chosen = delegate { Receive(q); } });
+                else if (url != null) list.Add(new Pick { Name = url, Detail = "Website", Glyph = "\uE774", Chosen = delegate { Add(Shortcut.From(url)); } });
                 IEnumerable<Pick> actions = SystemAction.All.Select(delegate(SystemAction a) { return new Pick { Name = a.Name, Detail = "Action", Glyph = a.Glyph, Chosen = delegate { Add(new Shortcut(a.Name, Shortcut.ActionPrefix + a.Id)); } }; });
                 IEnumerable<Pick> installed = apps == null ? new Pick[0] : apps.Select(delegate(KeyValuePair<string, string> a) { return new Pick { Name = a.Key, Detail = "App", IconKey = a.Value, Chosen = delegate { Add(new Shortcut(a.Key, a.Value)); } }; });
                 IEnumerable<Pick> kinds = path.Peek().Multi ? new Pick[0] : Kinds();
-                all = q == "" ? kinds.Concat(installed).Concat(actions) : kinds.Concat(actions).Concat(installed);
+                // Single tools only turn up when looked for: the rings they come from are enough to scroll past.
+                IEnumerable<Pick> tools = path.Peek().Multi ? new Pick[0] : Live.Tools().Where(delegate(Shortcut s) { return s.Kind != Kind.Action; }).Select(delegate(Shortcut s)
+                    { return new Pick { Name = s.Name, Detail = s.Kind == Kind.Timer ? "Timer" : s.Kind == Kind.Select ? "Selected text" : "Window layout", Glyph = s.Glyph, Chosen = delegate { Add(s); } }; });
+                all = q == "" ? kinds.Concat(installed).Concat(actions) : kinds.Concat(actions).Concat(tools).Concat(installed);
             }
-            list.AddRange(all.Where(delegate(Pick p) { return p.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0; })
+            list.AddRange(all.Where(delegate(Pick p) { return !SharedRing.IsLink(q) && p.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0; })
                 .OrderBy(delegate(Pick p) { return q == "" || p.Name.StartsWith(q, StringComparison.CurrentCultureIgnoreCase) ? 0 : 1; }));
             results.ItemsSource = list;
             if (list.Count > 0) { results.SelectedIndex = q == "" ? -1 : 0; results.ScrollIntoView(list[0]); }
@@ -581,6 +603,12 @@ namespace RingMenu
             kindText.Text = k == Kind.App ? "Installed app" : k == Kind.Action ? "Windows action" : missing ? "Nothing found at this location."
                 : k == Kind.Ring ? Count(s, "Another ring with ") : k == Kind.Multi ? Count(s, "Opens at once: ")
                 : k == Kind.Windows ? "Shows the windows you have open." : k == Kind.Recent ? "Shows the files you opened last." : k == Kind.Main ? "Takes you to your main ring."
+                : k == Kind.Clipboard ? "Shows what you copied last. Point at something to paste it, or right-click it to forget it." + (app.Config.Clipboard ? "" : " Turned off in Settings.")
+                : k == Kind.Layouts ? "Sends the window you were in to a half or corner. Setups remembers where all your windows are and puts them back."
+                : k == Kind.Setups ? "Saves where your windows are and puts them back later." : k == Kind.Setup ? "Puts your windows back where they were saved."
+                : k == Kind.Layout ? "Moves the window you were in." : k == Kind.Selection ? "Select text anywhere first. Searches it, translates it or changes its capitals."
+                : k == Kind.Select ? "Select text anywhere first." : k == Kind.Music ? "Shows what's playing. Click to play, pause or skip."
+                : k == Kind.Timers ? "Pick a time and a reminder comes up when it's over." : k == Kind.Timer ? "Starts a timer. A reminder comes up when it's over."
                 : k == Kind.Text ? "Typed into the window you were in. Don't store passwords here: the file isn't encrypted." : k == Kind.Keys ? "Pressed in the window you were in." : "";
             kindText.Visibility = If(kindText.Text != "");
         }
@@ -616,11 +644,11 @@ namespace RingMenu
         {
             Find<Button>("SettingsButton").Click += delegate
             {
-                if (settingsPanel.IsVisible) Select(-1); else ShowSettings(false);
+                if (settingsPanel.IsVisible) Select(-1); else ShowSettings(null);
             };
             Choices("UpdateModes", app.Config.Updates, delegate(string v) { app.Config.Updates = v; app.Save(); if (v != Updater.Off) app.Updates.Check(true); });
             Find<Button>("CheckUpdates").Click += delegate { if (app.Updates.Found == null) app.Updates.Check(true); else app.Updates.UpdateNow(); };
-            Find<Button>("UpdateButton").Click += delegate { ShowSettings(true); };
+            Find<Button>("UpdateButton").Click += delegate { ShowSettings("Updates"); };
             ShowUpdates();
             Find<Button>("SettingsDone").Click += delegate { Select(-1); };
             Choices("MouseModes", app.Config.Mouse, delegate(string v) { app.SetMouse(v); ShowHowTo(); });
@@ -637,12 +665,18 @@ namespace RingMenu
             startup.IsChecked = app.StartsWithWindows;
             startup.Click += delegate { app.StartsWithWindows = startup.IsChecked == true; startup.IsChecked = app.StartsWithWindows; };
         }
-        public void ShowSettings(bool updates)
+        /// part: a heading to start at, such as "Updates" or "Setups".
+        public void ShowSettings(string part)
         {
             Select(-1);
+            FillSettings();
             ShowPanel(settingsPanel);
             win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, (Action)delegate
-            { if (updates) ((ScrollViewer)settingsPanel).ScrollToEnd(); else ((ScrollViewer)settingsPanel).ScrollToTop(); });
+            {
+                ScrollViewer all = (ScrollViewer)settingsPanel;
+                if (part == null) all.ScrollToTop();
+                else all.ScrollToVerticalOffset(Find<FrameworkElement>(part + "Heading").TranslatePoint(new Point(), (UIElement)all.Content).Y);
+            });
         }
         void ShowUpdates()
         {
@@ -683,7 +717,7 @@ namespace RingMenu
         {
             string m = app.Config.MouseText, k = app.HotkeyActive || hotkey.IsKeyboardFocused ? app.Config.HotkeyText : null;
             howTo.Text = m == null && k == null ? "Nothing opens the ring right now. Choose a way in Settings."
-                : (m == null ? "Press " + k : k == null ? m : m + ", or press " + k + ",") + " to open the ring. Scroll over it to change the volume.";
+                : (m == null ? "Press " + k : k == null ? m : m + ", or press " + k + ",") + " to open the ring. Type to find a shortcut, scroll for volume.";
         }
         string HotkeyState() { return app.HotkeyActive ? "Click to change" : "In use by another app. Click to pick another."; }
 

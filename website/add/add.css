@@ -1,0 +1,20 @@
+/* The page behind a shared ring. Colours, type and buttons come from /site.css. */
+.shared { min-height: 100svh; background: radial-gradient(80vmax 70vmax at 22% 46%, color-mix(in oklab, var(--accent) 20%, var(--night)), var(--night) 72%) fixed; }
+.shared main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 110px); align-items: start; padding-block: clamp(120px, 17vh, 190px) 90px; }
+.shared h1 { font-size: clamp(2.25rem, 4vw, 4rem); line-height: 1.02; }
+.shared .lead { margin-top: 18px; }
+.shared .actions { margin-top: 30px; }
+.look { position: sticky; top: 14vh; }
+#ring { width: min(100%, 68vh); margin-inline: auto; overflow: visible; }
+#ring path.slice { fill: #2b2d32; stroke: #45484f; stroke-width: 1.5; transition: fill 160ms var(--ease-out); }
+#ring .mark { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 160ms var(--ease-out); }
+#ring .on .slice { fill: var(--accent); } #ring .on .mark { stroke: var(--accent-ink); }
+#ring text { fill: var(--color-ink); font: 600 19px var(--font-body); text-anchor: middle; }
+.help { margin-top: 26px; color: var(--color-ink-2); max-width: 58ch; }
+.slices { list-style: none; margin: 38px 0 0; padding: 0; }
+.slices .slices { margin: 6px 0 0 20px; }
+.slices li { padding: 11px 16px; border-radius: 12px; transition: background-color 160ms var(--ease-out); }
+.slices li.on { background: rgb(255 255 255 / 0.07); }
+.slices b { display: block; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+.slices span { display: block; color: var(--color-ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 60rem) { .shared main { grid-template-columns: minmax(0, 1fr); padding-top: 110px; } .look { position: static; } #ring { width: min(100%, 340px); } }

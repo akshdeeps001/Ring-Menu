@@ -115,7 +115,7 @@ namespace RingMenu
                     Found = r;
                     Say("Version " + r.Version + " is ready.");
                     if (app.Config.Updates == Auto && CanReplace()) { if (!downloaded) Fetch(false); }
-                    else if (!byHand && told != r.Version) { told = r.Version; app.Notify("Version " + r.Version + " is ready. Click to see what's new.", delegate { app.ShowSettings(); }); }
+                    else if (!byHand && told != r.Version) { told = r.Version; app.Notify("Version " + r.Version + " is ready. Click to see what's new.", delegate { app.ShowSettings("Updates"); }); }
                 });
             });
         }

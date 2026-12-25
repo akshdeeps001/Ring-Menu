@@ -11,7 +11,8 @@ using System.Windows.Input;
 
 namespace RingMenu
 {
-    enum Kind { Open, Web, App, Action, Ring, Multi, Keys, Text, Recent, Windows, Main, Window }
+    enum Kind { Open, Web, App, Action, Ring, Multi, Keys, Text, Recent, Windows, Main, Window,
+        Clipboard, Clip, Layouts, Layout, Setups, Setup, Selection, Select, Music, Timers, Timer }
 
     /// One slice. Target says what it does: a path, a web address, or a prefix such as "keys:" or "ring:".
     [DataContract]
@@ -19,6 +20,9 @@ namespace RingMenu
     {
         public const string AppPrefix = @"shell:AppsFolder\", ActionPrefix = "action:", KeysPrefix = "keys:", TextPrefix = "text:", WindowPrefix = "window:";
         public const string RingTarget = "ring:", MultiTarget = "multi:", RecentTarget = "recent:", WindowsTarget = "windows:", MainTarget = "main:";
+        // Rings that fill themselves, and what a slice in them does.
+        public const string ClipboardTarget = "clipboard:", ClipPrefix = "clip:", LayoutsTarget = "layouts:", LayoutPrefix = "layout:", SetupsTarget = "setups:", SetupPrefix = "setup:",
+            SelectionTarget = "selection:", SelectPrefix = "select:", MusicTarget = "music:", TimersTarget = "timers:", TimerPrefix = "timer:";
         public const string GlyphIcon = "glyph:", LetterIcon = "letters:";
 
         [DataMember(Name = "name", Order = 0)] public string Name = "";
@@ -27,6 +31,9 @@ namespace RingMenu
         [DataMember(Name = "icon", Order = 3, EmitDefaultValue = false)] public string Icon;      // own picture: "img:<path>", "glyph:E710", "letters:PL" or anything with a shell icon
         [DataMember(Name = "color", Order = 4, EmitDefaultValue = false)] public string Color;
         [DataMember(Name = "items", Order = 5, EmitDefaultValue = false)] public List<Shortcut> Items;   // for "ring:" and "multi:"
+
+        public string Preview;                              // the start of a copied text, drawn on its slice
+        public System.Windows.Media.ImageSource Picture;    // or a copied picture
 
         public Shortcut() { }
         public Shortcut(string name, string target) { Name = name; Target = target; if (HasItems) Items = new List<Shortcut>(); }
@@ -46,14 +53,26 @@ namespace RingMenu
                 if (Target == RecentTarget) return Kind.Recent;
                 if (Target == WindowsTarget) return Kind.Windows;
                 if (Target == MainTarget) return Kind.Main;
+                if (Target == ClipboardTarget) return Kind.Clipboard;
+                if (Target == LayoutsTarget) return Kind.Layouts;
+                if (Target == SetupsTarget) return Kind.Setups;
+                if (Target == SelectionTarget) return Kind.Selection;
+                if (Target == MusicTarget) return Kind.Music;
+                if (Target == TimersTarget) return Kind.Timers;
+                if (Is(ClipPrefix)) return Kind.Clip;
+                if (Is(LayoutPrefix)) return Kind.Layout;
+                if (Is(SetupPrefix)) return Kind.Setup;
+                if (Is(SelectPrefix)) return Kind.Select;
+                if (Is(TimerPrefix)) return Kind.Timer;
                 return Web(Target) != null ? Kind.Web : Kind.Open;
             }
         }
         public bool HasItems { get { return Kind == Kind.Ring || Kind == Kind.Multi; } }
         /// Choosing it shows another ring instead of doing something.
-        public bool OpensRing { get { Kind k = Kind; return k == Kind.Ring || k == Kind.Main || k == Kind.Recent || k == Kind.Windows; } }
+        public bool OpensRing { get { Kind k = Kind; return k == Kind.Ring || k == Kind.Main || FillsItself; } }
+        public bool FillsItself { get { Kind k = Kind; return k == Kind.Recent || k == Kind.Windows || k == Kind.Clipboard || k == Kind.Layouts || k == Kind.Setups || k == Kind.Selection || k == Kind.Music || k == Kind.Timers; } }
         /// It acts on the window that was in front before the ring opened.
-        public bool NeedsWindow { get { Kind k = Kind; return k == Kind.Keys || k == Kind.Text; } }
+        public bool NeedsWindow { get { Kind k = Kind; return k == Kind.Keys || k == Kind.Text || k == Kind.Select; } }
         public string Payload { get { return Target.Substring(Target.IndexOf(':') + 1); } }
         public SystemAction Action { get { return Kind == Kind.Action ? SystemAction.Find(Payload) : null; } }
 
@@ -77,13 +96,22 @@ namespace RingMenu
                     case Kind.Recent: return "\uE81C";
                     case Kind.Windows: return "\uE7C4";
                     case Kind.Main: return "\uE80F";
+                    case Kind.Clipboard: return "\uE77F";
+                    case Kind.Clip: return Payload == Clips.Clear ? "\uE74D" : string.IsNullOrEmpty(Icon) ? "\uE8A5" : null;
+                    case Kind.Layouts: case Kind.Layout: return "\uE737";
+                    case Kind.Setups: return "\uE8F1";
+                    case Kind.Setup: return Payload == Layouts.Save ? "\uE74E" : "\uE737";
+                    case Kind.Selection: return "\uE8B3";
+                    case Kind.Select: return "\uE8D2";
+                    case Kind.Music: return "\uE8D6";
+                    case Kind.Timers: case Kind.Timer: return Payload.StartsWith(Timers.Stop) ? "\uE71A" : "\uE916";
                     default: return null;
                 }
             }
         }
         bool HasIcon(string prefix) { return Icon != null && Icon.StartsWith(prefix, StringComparison.OrdinalIgnoreCase); }
         /// Up to three letters shown instead of a picture, such as AutoCAD's "PL".
-        public string Letters { get { return !HasIcon(LetterIcon) ? null : Icon.Length > LetterIcon.Length + 3 ? Icon.Substring(LetterIcon.Length, 3) : Icon.Substring(LetterIcon.Length); } }
+        public string Letters { get { return !HasIcon(LetterIcon) ? Kind == Kind.Timer && string.IsNullOrEmpty(Icon) && Payload.Length < 4 ? Payload : null : Icon.Length > LetterIcon.Length + 3 ? Icon.Substring(LetterIcon.Length, 3) : Icon.Substring(LetterIcon.Length); } }
         public string IconKey { get { return !string.IsNullOrEmpty(Icon) && !HasIcon(GlyphIcon) && !HasIcon(LetterIcon) ? Icon : Glyph == null ? Target : null; } }
 
         public static Uri Web(string target)
@@ -92,8 +120,32 @@ namespace RingMenu
             return Uri.TryCreate(target, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https") && u.Host != "" ? u : null;
         }
 
-        /// Throws if Windows can't open the target; the caller reports it.
-        public void Launch()
+        /// What it does in a few words, for the list shown before a shared ring is added.
+        public string Does
+        {
+            get
+            {
+                switch (Kind)
+                {
+                    case Kind.Web: return "Opens " + Target;
+                    case Kind.Open: return "Opens " + Target;
+                    case Kind.App: return "Opens an app";
+                    case Kind.Action: return "Windows action";
+                    case Kind.Keys: try { return "Presses " + Combo.Describe(Payload); } catch (InvalidOperationException) { return "Presses keys"; }
+                    case Kind.Text: return "Types \u201C" + Payload.Replace("\n", " \u23CE ") + "\u201D";
+                    case Kind.Ring: return "Opens another ring";
+                    case Kind.Multi: return "Opens several at once";
+                    case Kind.Main: return "Opens your main ring";
+                    case Kind.Layout: return "Moves the window";
+                    case Kind.Select: return "Uses the selected text";
+                    case Kind.Timer: return "Starts a timer";
+                    default: return "Fills itself";
+                }
+            }
+        }
+
+        /// Throws if it can't be done; the caller reports it. window is the one that was in front before the ring opened.
+        public void Launch(IntPtr window)
         {
             switch (Kind)
             {
@@ -105,6 +157,15 @@ namespace RingMenu
                 case Kind.Text: Native.TypeText(Payload); return;
                 case Kind.Window: Native.ShowWindowInFront(new IntPtr(long.Parse(Payload))); return;
                 case Kind.Multi: LaunchAll(); return;
+                case Kind.Clip: Clips.Use(Payload, window); return;
+                case Kind.Layout: Layouts.Snap(Payload, window); return;
+                case Kind.Setup: Layouts.Use(Payload); return;
+                case Kind.Timer: Timers.Use(Payload); return;
+                case Kind.Select:
+                    TextTool tool = TextTool.Find(Payload);
+                    if (tool == null) throw new InvalidOperationException("Unknown tool.");
+                    tool.Run(window);
+                    return;
             }
             string target = Environment.ExpandEnvironmentVariables((Target ?? "").Trim().Trim('"'));
             if (target == "") throw new InvalidOperationException("This shortcut doesn't point to anything yet.");
@@ -125,7 +186,7 @@ namespace RingMenu
             {
                 Kind k = s.Kind;
                 if (k != Kind.Open && k != Kind.Web && k != Kind.App && k != Kind.Action) continue;
-                try { s.Launch(); } catch (Exception) { failed.Add(s.Name); }
+                try { s.Launch(IntPtr.Zero); } catch (Exception) { failed.Add(s.Name); }
             }
             if (failed.Count > 0) throw new InvalidOperationException("These didn't open: " + string.Join(", ", failed.ToArray()) + ".");
         }
@@ -292,7 +353,7 @@ namespace RingMenu
             new SystemAction("mute", "Mute", "\uE74F", delegate { Native.Press(0xAD); }),
             new SystemAction("desktop", "Show desktop", "\uE7F4", delegate { Native.Press(Win, 0x44); }),
             new SystemAction("taskview", "Task view", "\uE7C4", delegate { Native.Press(Win, 0x09); }),
-            new SystemAction("clipboard", "Clipboard history", "\uE77F", delegate { Native.Press(Win, 0x56); }),
+            new SystemAction("clipboard", "Windows clipboard", "\uE77F", delegate { Native.Press(Win, 0x56); }),
             new SystemAction("emoji", "Emoji picker", "\uE76E", delegate { Native.Press(Win, 0xBE); }),
             new SystemAction("dictate", "Voice typing", "\uE720", delegate { Native.Press(Win, 0x48); }),
             new SystemAction("lock", "Lock PC", "\uE72E", delegate { Native.LockWorkStation(); }),
@@ -333,11 +394,20 @@ namespace RingMenu
         [DataMember(Name = "appRings", Order = 7)] public List<AppRing> AppRings = new List<AppRing>();
         [DataMember(Name = "updates", Order = 8)] public string Updates = Updater.Auto;
         [DataMember(Name = "skipUpdate", Order = 9, EmitDefaultValue = false)] public string SkipUpdate;    // a version that wouldn't start on this PC
+        [DataMember(Name = "clipboardHistory", Order = 10)] public bool Clipboard = true;      // only used once a ring shows it
+        [DataMember(Name = "searchWith", Order = 11)] public string SearchWith = TextTool.Engines[0, 0];
+        [DataMember(Name = "translateTo", Order = 12)] public string TranslateTo = "en";
+        [DataMember(Name = "setups", Order = 13)] public List<Setup> Setups = new List<Setup>();
+        [DataMember(Name = "syncFolder", Order = 14, EmitDefaultValue = false)] public string SyncFolder;
+        [DataMember(Name = "synced", Order = 15, EmitDefaultValue = false)] public string Synced;           // Sync.Mark of the rings when this PC and the folder last agreed
+
+        // The reader skips field initialisers, so files from before a setting existed get its default here.
+        [OnDeserializing] void Defaults(StreamingContext c) { Clipboard = true; }
 
         // Normally the user's own folder, so a downloaded exe never drops files beside itself.
         // A shortcuts.json already next to the exe makes that folder portable: everything stays in it.
         public static readonly string Folder = PickFolder();
-        static readonly string FilePath = Path.Combine(Folder, "shortcuts.json");
+        public static readonly string FilePath = Path.Combine(Folder, "shortcuts.json");
         static string PickFolder()
         {
             string here = AppDomain.CurrentDomain.BaseDirectory;
@@ -395,21 +465,7 @@ namespace RingMenu
             if (firstRun) return Default();
             try
             {
-                using (FileStream s = File.OpenRead(FilePath))
-                {
-                    Config c = (Config)new DataContractJsonSerializer(typeof(Config)).ReadObject(s);
-                    if (c.Vk <= 0 || c.Vk > 254 || (c.Mods == 0 && (c.Vk < 0x70 || c.Vk > 0x87))) { c.Mods = (int)ModifierKeys.Alt; c.Vk = 0x51; }
-                    // Files from earlier versions don't have these.
-                    if (!MouseTrigger.Modes.Contains(c.Mouse)) c.Mouse = MouseTrigger.Middle;
-                    if (!Themes.Contains(c.Theme)) c.Theme = "auto";
-                    if (!Sizes.Contains(c.Size)) c.Size = "medium";
-                    if (!Updater.Modes.Contains(c.Updates)) c.Updates = Updater.Auto;
-                    c.Items = Shortcut.Clean(c.Items, 0);
-                    c.AppRings = c.AppRings ?? new List<AppRing>();
-                    c.AppRings.RemoveAll(delegate(AppRing r) { return r == null || string.IsNullOrEmpty(r.App); });
-                    foreach (AppRing r in c.AppRings) { r.Name = r.Name ?? r.App; r.Items = Shortcut.Clean(r.Items, 0); }
-                    return c;
-                }
+                using (FileStream s = File.OpenRead(FilePath)) return Read(s);
             }
             catch (Exception)
             {
@@ -422,12 +478,57 @@ namespace RingMenu
             }
         }
 
+        /// Reads a file's contents and makes them safe to use, whichever version wrote them.
+        public static Config Read(Stream s)
+        {
+            Config c = (Config)new DataContractJsonSerializer(typeof(Config)).ReadObject(s);
+            if (c.Vk <= 0 || c.Vk > 254 || (c.Mods == 0 && (c.Vk < 0x70 || c.Vk > 0x87))) { c.Mods = (int)ModifierKeys.Alt; c.Vk = 0x51; }
+            // Files from earlier versions don't have all of these.
+            if (!MouseTrigger.Modes.Contains(c.Mouse)) c.Mouse = MouseTrigger.Middle;
+            if (!Themes.Contains(c.Theme)) c.Theme = "auto";
+            if (!Sizes.Contains(c.Size)) c.Size = "medium";
+            if (!Updater.Modes.Contains(c.Updates)) c.Updates = Updater.Auto;
+            if (!Enumerable.Range(0, TextTool.Engines.GetLength(0)).Any(delegate(int i) { return TextTool.Engines[i, 0] == c.SearchWith; })) c.SearchWith = TextTool.Engines[0, 0];
+            if (!Enumerable.Range(0, TextTool.Languages.GetLength(0)).Any(delegate(int i) { return TextTool.Languages[i, 0] == c.TranslateTo; })) c.TranslateTo = "en";
+            c.Items = Shortcut.Clean(c.Items, 0);
+            c.AppRings = c.AppRings ?? new List<AppRing>();
+            c.AppRings.RemoveAll(delegate(AppRing r) { return r == null || string.IsNullOrEmpty(r.App); });
+            foreach (AppRing r in c.AppRings) { r.Name = r.Name ?? r.App; r.Items = Shortcut.Clean(r.Items, 0); }
+            c.Setups = c.Setups ?? new List<Setup>();
+            c.Setups.RemoveAll(delegate(Setup x) { return x == null || string.IsNullOrEmpty(x.Id) || x.Windows == null; });
+            foreach (Setup x in c.Setups) { x.Name = x.Name ?? "Setup"; x.Windows.RemoveAll(delegate(Place p) { return p == null || p.App == null; }); }
+            return c;
+        }
+        public void Write(Stream s)
+        {
+            using (System.Xml.XmlDictionaryWriter w = JsonReaderWriterFactory.CreateJsonWriter(s, new UTF8Encoding(false), false, true, "  "))
+                new DataContractJsonSerializer(typeof(Config)).WriteObject(w, this);
+        }
+
+        /// Takes over another set of rings and how they look. everything also brings the ways to open the ring.
+        public void Adopt(Config o, bool everything)
+        {
+            Items = o.Items; AppRings = o.AppRings; Setups = o.Setups;
+            Theme = o.Theme; Size = o.Size; Accent = o.Accent; SearchWith = o.SearchWith; TranslateTo = o.TranslateTo;
+            if (everything) { Mods = o.Mods; Vk = o.Vk; Mouse = o.Mouse; Clipboard = o.Clipboard; }
+        }
+
+        public IEnumerable<Shortcut> AllShortcuts() { return All(Items).Concat(AppRings.SelectMany(delegate(AppRing r) { return All(r.Items); })); }
+        public static IEnumerable<Shortcut> All(IEnumerable<Shortcut> list)
+        {
+            foreach (Shortcut s in list)
+            {
+                yield return s;
+                if (s.Items != null) foreach (Shortcut x in All(s.Items)) yield return x;
+            }
+        }
+        /// Is there a slice of this kind anywhere?
+        public bool Uses(Kind k) { return AllShortcuts().Any(delegate(Shortcut s) { return s.Kind == k; }); }
+
         public void Save()
         {
             string tmp = FilePath + ".tmp";
-            using (FileStream s = File.Create(tmp))
-            using (System.Xml.XmlDictionaryWriter w = JsonReaderWriterFactory.CreateJsonWriter(s, new UTF8Encoding(false), false, true, "  "))
-                new DataContractJsonSerializer(typeof(Config)).WriteObject(w, this);
+            using (FileStream s = File.Create(tmp)) Write(s);
             for (int attempt = 1; ; attempt++)   // antivirus or a backup may hold the file for a moment
             {
                 try
@@ -445,14 +546,22 @@ namespace RingMenu
             string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             c.Items.Add(new Shortcut("File Explorer", Path.Combine(win, "explorer.exe")));
             c.Items.Add(new Shortcut("Downloads", "shell:Downloads"));
-            c.AddIfInstalled("Terminal", "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", null);
-            c.AddIfInstalled("Notepad", "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", Path.Combine(win, "notepad.exe"));
             c.AddIfInstalled("Calculator", "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", null);
             c.AddIfInstalled("Settings", "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel", null);
             c.Items.Add(new Shortcut("Open windows", Shortcut.WindowsTarget));
             c.Items.Add(new Shortcut("Recent files", Shortcut.RecentTarget));
             c.Items.Add(new Shortcut("Screenshot", "action:screenshot"));
-            c.Items.Add(new Shortcut("Play / Pause", "action:playpause"));
+            c.Items.Add(new Shortcut("Clipboard history", Shortcut.ClipboardTarget));
+            c.Items.Add(new Shortcut("Music", Shortcut.MusicTarget));
+            // Two places stay free, for the user's own.
+            Shortcut tools = new Shortcut("Tools", Shortcut.RingTarget) { Icon = "glyph:E90F" };
+            tools.Items.Add(new Shortcut("Window layouts", Shortcut.LayoutsTarget));
+            tools.Items.Add(new Shortcut("Selected text", Shortcut.SelectionTarget));
+            tools.Items.Add(new Shortcut("Timer", Shortcut.TimersTarget));
+            tools.Items.Add(new Shortcut("Notepad", Path.Combine(win, "notepad.exe")));
+            c.Items.Add(tools);
+            string here = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            for (int i = 0; i < TextTool.Languages.GetLength(0); i++) if (TextTool.Languages[i, 0].Split('-')[0] == here) c.TranslateTo = TextTool.Languages[i, 0];
             return c;
         }
         void AddIfInstalled(string name, string appId, string fallback)
@@ -465,6 +574,53 @@ namespace RingMenu
     /// Rings that fill themselves each time they are opened.
     static class Live
     {
+        /// The slices of a ring that fills itself, and what to say when there are none.
+        public static List<Shortcut> For(Kind k, Config c, out string none)
+        {
+            none = "Nothing here yet";
+            switch (k)
+            {
+                case Kind.Windows: none = "No open windows"; return Windows();
+                case Kind.Recent: none = "No recent files"; return Recent();
+                case Kind.Clipboard: none = c.Clipboard ? "Nothing copied yet" : "Turned off in Settings"; return Clips.Ring();
+                case Kind.Layouts: return Layouts.Ring();
+                case Kind.Setups: return Layouts.Setups();
+                case Kind.Selection: return TextTool.All.Select(delegate(TextTool t) { return t.Slice(); }).ToList();
+                case Kind.Music: return Music.Ring();
+                case Kind.Timers: return Timers.Ring();
+                default: return new List<Shortcut>();
+            }
+        }
+
+        /// Tools that don't need a slice of their own to be found by typing.
+        public static IEnumerable<Shortcut> Tools()
+        {
+            return Layouts.Spots.Select(delegate(Layouts.Spot s) { return s.Slice(); })
+                .Concat(App.Now.Config.Setups.Select(delegate(Setup s) { return s.Slice(); }))
+                .Concat(TextTool.All.Select(delegate(TextTool t) { return t.Slice(); }))
+                .Concat(new[] { 5, 10, 15, 25, 45, 60 }.Select(Timers.Slice))
+                .Concat(SystemAction.All.Select(delegate(SystemAction a) { return new Shortcut(a.Name, Shortcut.ActionPrefix + a.Id); }));
+        }
+
+        /// Shortcuts whose name fits what was typed, from every ring; the one in front comes first.
+        public static List<Shortcut> Find(string typed, List<Shortcut> front, Config c)
+        {
+            // Keys and text from another app's ring would land in the wrong app.
+            IEnumerable<Shortcut> others = c.AppRings.Where(delegate(AppRing r) { return r.Items != front; }).SelectMany(delegate(AppRing r) { return Config.All(r.Items); }).Where(delegate(Shortcut s) { return !s.NeedsWindow; });
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            typed = typed.Trim();
+            return Config.All(front).Concat(Config.All(c.Items)).Concat(others).Concat(Tools())
+                .Where(delegate(Shortcut s) { return s.Kind != Kind.Main && Fit(s.Name, typed) < 9 && seen.Add(s.Target + "\n" + (s.HasItems ? s.Name : "")); })
+                .OrderBy(delegate(Shortcut s) { return Fit(s.Name, typed); }).Take(Config.MaxItems).ToList();
+        }
+        static int Fit(string name, string typed)
+        {
+            if (name.StartsWith(typed, StringComparison.CurrentCultureIgnoreCase)) return 0;
+            int at = name.IndexOf(typed, StringComparison.CurrentCultureIgnoreCase);
+            if (at < 0) return 9;
+            return name.IndexOf(" " + typed, StringComparison.CurrentCultureIgnoreCase) >= 0 ? 1 : 2;
+        }
+
         public static List<Shortcut> Windows()
         {
             List<Shortcut> r = new List<Shortcut>();

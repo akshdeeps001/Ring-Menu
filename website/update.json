@@ -1,9 +1,11 @@
 {
-  "version": "2.3",
-  "size": 177664,
-  "sha256": "e2b72934cac1f39632a71769a5e635594727d7f8106eab4c1a2af9b764001a7b",
+  "version": "2.4",
+  "size": 260096,
+  "sha256": "0e5da270998827d72aced65afe6cbb89bdebd64d9dd1dac122d30136d75be047",
   "notes": [
-    "Ring Menu now updates itself. Choose how in Settings."
+    "New rings: clipboard history, window layouts, selected text, music and timers",
+    "Type while the ring is open to find any shortcut",
+    "Share a ring as a link, back up your rings, or sync them between PCs"
   ],
-  "signature": "abETgQ25NeNL3fpDMqjOkfZsiQ33HavU+i4ApYp4AR8bVjoxW3QFHnl2s3N0An1zorD++HlBhxRQd/n9SMxc672u50RQiWMJxXYcG7lihf4A9iCG+n1hWs31TxvaqfvMCPiYajArQf4WR9kmT85n0kZ9ddLMQuSwcumtTLZumHTBDVTZ/WYEDFpgdLH1npWi3z7ZkMgDcoOLbYiRrkkxiMyrjy2IABoJKQr6keqZXzY20zwNL44Ri5Ijwl7UjGsQNK1T23LfrqMmN+K3YXsOWg0cqYT2A0j/DESbhY/BHXhO6rJvDoN9X54ZX+UGTAIqMcp6u0ESq0MY0sjCxmVPAUexml1TIwsPZkJpKoZ1fnU58kNTEDLZX6XuyKRPlWoNg7DdYboEtzI+GWqYDLwUXQ2UtYMHzrX9UD2aT7jyhBW2xnOq6EK0fgUigSY+SNT3EzLEqLe6Xlle+cs/ENZX6fNhnPlsy56U1I94EyJwL7/Ik6zh5vDAQnVaA9llkMsu"
+  "signature": "rEQYD/W0PIbsgSz5PAEwlVSpMuIcFeZprb0Nuch9MFQELiQhcyQbJHZHcCcKH/r/1+DwRYIKVcU9tlgb+dexosuh30KbcLAldmhqSGvgYzIvSCdKsIJga6RVtleqkN80L+Z+4xh28+17b7BNdQLuf+vm2QSUnec3LJzmWlQI+OZLCV1ym2KEKtFTTCMBUIAKWIwxtnMWQAaJPggHl+3QK1reyIvmEuxlL+aOKrpT2026cK1C0Yjc9WcqynicspzZR2FZmKEv5Cr/k0g+MJWk2yP1PTzVJHvA9A4r4pD2OFqKQGUPKDLAPMYmQEtfka5vMH/aAsMSEjbeQt19lybylhh6fq/0NBih33N/cSgAXWBidaGS0JNcvR7GHQPFku0x1/QJ2RVWtK833IWygP01LnNLtgFKk4GFgUDsBVbvYMwBr3GUTZZuO8AF3Og9lH5KbRpVUcljnXiU/W8TLqFXWV926jQFEPophUhRwYIzS3u0yXjSmYVF7eJ36g53AtL+"
 }

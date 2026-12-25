@@ -146,9 +146,10 @@
 
     <DockPanel Margin="28,24,12,16">
       <WrapPanel x:Name="Rings" DockPanel.Dock="Top"/>
-      <DockPanel x:Name="Crumb" DockPanel.Dock="Top" Margin="0,8,0,0">
+      <DockPanel DockPanel.Dock="Top" Margin="0,8,0,0">
         <Button x:Name="Up" DockPanel.Dock="Left" Content="Back" Margin="0,0,10,0"/>
-        <Button x:Name="RemoveRing" DockPanel.Dock="Right" Content="Remove this ring"/>
+        <Button x:Name="RemoveRing" DockPanel.Dock="Right" Content="Remove" Margin="8,0,0,0"/>
+        <Button x:Name="Share" DockPanel.Dock="Right" Content="Share" Margin="10,0,0,0"/>
         <TextBlock x:Name="Where" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
       </DockPanel>
       <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource Dim}" FontSize="13" TextWrapping="Wrap"
@@ -182,6 +183,43 @@
           <TextBlock x:Name="Empty" Foreground="{DynamicResource Dim}" Margin="8,10" TextWrapping="Wrap" Visibility="Collapsed"/>
         </Grid>
       </DockPanel>
+
+      <DockPanel x:Name="SharePanel" Visibility="Collapsed">
+        <TextBlock x:Name="ShareTitle" DockPanel.Dock="Top" Style="{StaticResource Heading}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="ShareNote" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource Dim}" Margin="0,8,0,10"/>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
+          <Button x:Name="ShareLink" Content="Copy link" Margin="0,0,8,0"/>
+          <Button x:Name="ShareFile" Content="Save as a file" Margin="0,0,8,0"/>
+          <Button x:Name="ShareAdd" Margin="0,0,8,0"/>
+          <Button x:Name="ShareDone"/>
+        </WrapPanel>
+        <TextBlock x:Name="ShareState" DockPanel.Dock="Bottom" TextWrapping="Wrap" MinHeight="20" Margin="0,10,0,8" AutomationProperties.LiveSetting="Polite"/>
+        <ListBox x:Name="ShareList" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+          <ListBox.ItemTemplate><DataTemplate>
+              <DockPanel>
+                <Grid Width="26" Height="26" Margin="0,0,11,0">
+                  <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                  <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Dim}" FontSize="12" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DockPanel>
+          </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <StackPanel x:Name="GuidePanel" Visibility="Collapsed" Margin="4,0,12,4">
+        <TextBlock x:Name="GuideStep" Foreground="{DynamicResource Dim}"/>
+        <TextBlock x:Name="GuideTitle" Style="{StaticResource Heading}" FontSize="26" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock x:Name="GuideText" TextWrapping="Wrap" FontSize="15" LineHeight="23" Margin="0,12,0,18"/>
+        <WrapPanel x:Name="GuideApps"/>
+        <WrapPanel Margin="0,10,0,0">
+          <Button x:Name="GuideNext" Margin="0,0,8,0"/>
+          <Button x:Name="GuideSkip" Content="Skip the guide"/>
+        </WrapPanel>
+      </StackPanel>
 
       <ScrollViewer x:Name="EditPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="4,0,12,4">
@@ -251,7 +289,28 @@
           <TextBlock Style="{StaticResource Label}" Text="Highlight colour"/>
           <WrapPanel x:Name="AccentColors"/>
           <CheckBox x:Name="Startup" Content="Start with Windows" Margin="0,14,0,0" HorizontalAlignment="Left"/>
-          <TextBlock Style="{StaticResource Label}" Text="Updates"/>
+          <TextBlock x:Name="ClipboardHeading" Style="{StaticResource Label}" Text="Clipboard history"/>
+          <CheckBox x:Name="ClipboardOn" Content="Remember what I copy" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="ClipboardNote" Foreground="{DynamicResource Dim}" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          <TextBlock Style="{StaticResource Label}" Text="Search selected text with"/>
+          <WrapPanel x:Name="SearchEngines"/>
+          <TextBlock Style="{StaticResource Label}" Text="Translate selected text into"/>
+          <WrapPanel x:Name="Languages"/>
+          <TextBlock x:Name="SetupsHeading" Style="{StaticResource Label}" Text="Saved window setups"/>
+          <StackPanel x:Name="SetupList"/>
+          <TextBlock x:Name="BackupHeading" Style="{StaticResource Label}" Text="Backup"/>
+          <WrapPanel>
+            <Button x:Name="BackupSave" Content="Save a backup" Margin="0,0,8,6"/>
+            <Button x:Name="BackupLoad" Content="Restore a backup" Margin="0,0,8,6"/>
+          </WrapPanel>
+          <TextBlock x:Name="SyncHeading" Style="{StaticResource Label}" Text="Sync with my other PCs"/>
+          <TextBlock x:Name="SyncNote" Foreground="{DynamicResource Dim}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+          <WrapPanel>
+            <Button x:Name="SyncOneDrive" Content="Use OneDrive" Margin="0,0,8,6"/>
+            <Button x:Name="SyncFolder" Content="Choose a folder" Margin="0,0,8,6"/>
+            <Button x:Name="SyncStop" Content="Stop syncing" Margin="0,0,8,6"/>
+          </WrapPanel>
+          <TextBlock x:Name="UpdatesHeading" Style="{StaticResource Label}" Text="Updates"/>
           <WrapPanel x:Name="UpdateModes">
             <RadioButton x:Name="UpdatesAuto" GroupName="Updates" Tag="auto" Content="Automatic" Margin="0,0,6,6"/>
             <RadioButton x:Name="UpdatesAsk" GroupName="Updates" Tag="ask" Content="Tell me first" Margin="0,0,6,6"/>
@@ -259,7 +318,10 @@
           </WrapPanel>
           <TextBlock x:Name="UpdateNote" Foreground="{DynamicResource Dim}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,8" AutomationProperties.LiveSetting="Polite"/>
           <Button x:Name="CheckUpdates" HorizontalAlignment="Left"/>
-          <Button x:Name="SettingsDone" Content="Done" HorizontalAlignment="Left" Margin="0,22,0,0"/>
+          <WrapPanel Margin="0,22,0,0">
+            <Button x:Name="SettingsDone" Content="Done" Margin="0,0,8,0"/>
+            <Button x:Name="ShowGuide" Content="Show the guide"/>
+          </WrapPanel>
         </StackPanel>
       </ScrollViewer>
     </Grid>

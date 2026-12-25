@@ -12,7 +12,7 @@ using WF = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ring Menu")]
 [assembly: AssemblyProduct("Ring Menu")]
-[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace RingMenu
@@ -22,6 +22,7 @@ namespace RingMenu
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "RingMenu";
         const int HotkeyId = 1;
 
+        public static App Now;           // there is only ever one
         public Config Config;
         public bool Quitting, HotkeyActive;
         HwndSource messages;
@@ -31,26 +32,40 @@ namespace RingMenu
         WF.NotifyIcon tray;
         Action balloonClick;
         public Updater Updates;
+        public Sync Sync;
+        public Action RingOpened;                 // the first-time guide follows along with these two
+        public Action<Shortcut> RingChose;
+        public bool Practising;                   // choosing a slice does nothing, while the guide shows how it works
         public Release RestartInto;      // set when an update is in place and only waits for this process to go
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            string shared = SharedRing.FromArguments(args);     // Windows started this to open a ring someone shared
             using (Mutex one = new Mutex(false, @"Local\RingMenu.Running"))
             using (EventWaitHandle wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\RingMenu.OpenEditor"))
             {
                 bool first;
                 try { first = one.WaitOne(Updater.TakingOver ? 15000 : 0); }
                 catch (AbandonedMutexException) { first = true; }   // the last one ended without letting go
-                if (!first) { wake.Set(); return; }   // already running: show its editor instead
-                App app = new App();
+                if (!first) { if (shared != null) SharedRing.Leave(shared); wake.Set(); return; }   // already running: show its editor instead
+                App app = Now = new App();
+                app.opening = shared;
                 app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-                RegisteredWaitHandle waiting = ThreadPool.RegisterWaitForSingleObject(wake, delegate { app.Dispatcher.BeginInvoke((Action)delegate { app.ShowEditor(null); }); }, null, -1, false);
+                RegisteredWaitHandle waiting = ThreadPool.RegisterWaitForSingleObject(wake, delegate { app.Dispatcher.BeginInvoke((Action)delegate { app.Woken(); }); }, null, -1, false);
                 app.Run();
                 waiting.Unregister(null);
                 one.ReleaseMutex();
                 if (app.RestartInto != null) Updater.HandOver(app.RestartInto);
             }
+        }
+
+        string opening;
+        void Woken()
+        {
+            string shared = SharedRing.Collect();
+            ShowEditor(null);
+            if (shared != null) editor.Receive(shared);
         }
 
         protected override void OnStartup(StartupEventArgs e)
@@ -70,11 +85,17 @@ namespace RingMenu
             ResumeHotkey();
             // If the folder was moved, keep the startup entry pointing at this copy.
             if (StartsWithWindows) StartsWithWindows = true;
+            SharedRing.Register();
+            SharedRing.Collect();        // left over from a copy that ended early
+            Sync = new Sync(this);
+            Clips.Follow(Config, messages.Handle);
+            Timers.Changed += UpdateTrayText;
 
             if (firstRun) Save();
             if (problem != null) Notify(problem);
             if (!HotkeyActive) { Notify(Config.HotkeyText + " is used by another app. Pick another hotkey in Settings."); ShowEditor(null); }
-            else if (firstRun) ShowEditor(null);
+            else if (firstRun) ShowGuide();
+            if (opening != null) { ShowEditor(null); editor.Receive(opening); }
             Updates.Arrived();
             Updates.Start();
         }
@@ -90,6 +111,7 @@ namespace RingMenu
                 handled = true;
                 Toggle(delegate { return Native.IsDown(Config.Vk); }, RingWindow.TapMs);
             }
+            else if (msg == 0x031D) Clips.Updated();       // WM_CLIPBOARDUPDATE
             return IntPtr.Zero;
         }
         void Toggle(Func<bool> stillHeld, int minHoldMs)
@@ -135,29 +157,47 @@ namespace RingMenu
         public void Launch(Shortcut s, IntPtr target)
         {
             DateTime limit = DateTime.UtcNow.AddSeconds(1.5);
+            bool paste = s.Kind == Kind.Clip && target != IntPtr.Zero;      // with nowhere to paste, it is only copied
             DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
             t.Tick += delegate
             {
-                bool late = DateTime.UtcNow >= limit, inFront = !s.NeedsWindow || (target != IntPtr.Zero && Native.GetForegroundWindow() == target);
-                if (!late && (Native.ModifiersDown() || !inFront)) return;
+                bool late = DateTime.UtcNow >= limit, there = target != IntPtr.Zero && Native.GetForegroundWindow() == target, inFront = there || !s.NeedsWindow;
+                if (!late && (Native.ModifiersDown() || !inFront || (paste && !there))) return;
                 t.Stop();
-                string name = s.Name == "" ? "This shortcut" : s.Name;
-                if (!inFront || (s.NeedsWindow && Native.ModifiersDown())) { Notify(name + " wasn't sent, because the window you were in is no longer in front."); return; }
-                try { s.Launch(); }
-                catch (Exception ex)
-                {
-                    System.ComponentModel.Win32Exception w = ex as System.ComponentModel.Win32Exception;
-                    if (w != null && w.NativeErrorCode == 1223) return;   // the user said no to the admin prompt
-                    Notify(name + " didn't work. " + ex.Message);
-                }
+                if (!inFront || (s.NeedsWindow && Native.ModifiersDown())) { Notify(Title(s.Name) + " wasn't sent, because the window you were in is no longer in front."); return; }
+                LaunchNow(s, paste && (!there || Native.ModifiersDown()) ? IntPtr.Zero : target);
             };
             t.Start();
+        }
+        public void LaunchNow(Shortcut s, IntPtr target)
+        {
+            try { s.Launch(target); } catch (Exception ex) { Failed(s.Name, ex); }
+        }
+        static string Title(string name) { return name == "" ? "This shortcut" : name.Length > 40 ? name.Substring(0, 40) + "\u2026" : name; }
+        public void Failed(string name, Exception ex)
+        {
+            System.ComponentModel.Win32Exception w = ex as System.ComponentModel.Win32Exception;
+            if (w != null && w.NativeErrorCode == 1223) return;   // the user said no to the admin prompt
+            Notify(Title(name) + " didn't work. " + ex.Message);
         }
 
         public void Save()
         {
             try { Config.Save(); }
             catch (Exception ex) { Notify("Your changes couldn't be saved. " + ex.Message); }
+            Clips.Follow(Config, messages.Handle);
+        }
+        /// Puts other rings in place of the ones there are: from a backup, or from the PC this one syncs with.
+        public void Replace(Config other, bool everything)
+        {
+            bool reopen = editor != null;
+            if (reopen) editor.Window.Close();
+            if (everything) SuspendHotkey();
+            Config.Adopt(other, everything);
+            if (everything) { mouse.Mode = Config.Mouse; ResumeHotkey(); }
+            foreach (Shortcut s in Config.AllShortcuts()) if (s.IconKey != null) Icons.Get(s.IconKey);
+            Save();
+            if (reopen) ShowEditor(null);
         }
 
         /// Opens the editor, on a given shortcut if there is one.
@@ -173,9 +213,13 @@ namespace RingMenu
             editor.Window.Activate();
             if (select != null) editor.Reveal(select);
         }
-        public void ShowSettings() { ShowEditor(null); editor.ShowSettings(true); }
+        /// Opens the settings at one of their headings, such as "Updates".
+        public void ShowSettings(string part) { ShowEditor(null); editor.ShowSettings(part); }
+        public void ShowGuide() { ShowEditor(null); editor.ShowGuide(); }
         /// Nobody is choosing or editing anything right now.
-        public bool Quiet { get { return !ring.IsOpen && editor == null; } }
+        public bool Free { get { return !ring.IsOpen && editor == null; } }
+        /// And nothing would be lost by restarting.
+        public bool Quiet { get { return Free && !Timers.Any; } }
 
         // ---- Tray ----
 
@@ -190,7 +234,7 @@ namespace RingMenu
             auto.Click += delegate { StartsWithWindows = !StartsWithWindows; };
             menu.Items.Add(auto);
             WF.ToolStripMenuItem update = new WF.ToolStripMenuItem();
-            update.Click += delegate { ShowSettings(); if (Updates.Found == null) Updates.Check(true); };
+            update.Click += delegate { ShowSettings("Updates"); if (Updates.Found == null) Updates.Check(true); };
             menu.Items.Add(update);
             menu.Items.Add(new WF.ToolStripSeparator());
             menu.Items.Add("Quit", null, delegate { Quit(); });
@@ -201,8 +245,8 @@ namespace RingMenu
             tray.Visible = true;
             UpdateTrayText();
         }
-        void UpdateTrayText() { if (tray != null) tray.Text = "Ring Menu (" + Config.HotkeyText + ")"; }
-        void Notify(string text) { Notify(text, null); }
+        void UpdateTrayText() { if (tray != null) tray.Text = "Ring Menu (" + (Timers.Soonest ?? Config.HotkeyText) + ")"; }
+        public void Notify(string text) { Notify(text, null); }
         public void Notify(string text, Action click) { balloonClick = click; tray.ShowBalloonTip(5000, "Ring Menu", text, WF.ToolTipIcon.None); }
 
         public void Quit()

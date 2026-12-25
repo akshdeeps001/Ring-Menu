@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A shared ring for Ring Menu</title>
+<meta name="description" content="Someone shared a ring of shortcuts with you. See what is in it, then add it to Ring Menu.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="A shared ring for Ring Menu">
+<meta property="og:description" content="See what is in it, then add it with one click. Ring Menu is a free app that opens your shortcuts at the pointer.">
+<meta property="og:image" content="https://ring-menu.vercel.app/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="/media/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/add/add.css">
+</head>
+<body class="shared">
+<header class="bar"><a class="wordmark" href="/"><img src="/media/icon.svg" width="30" height="30" alt="">Ring Menu</a><a href="/#download">Download</a></header>
+<main class="wrap">
+  <div class="look"><svg id="ring" viewBox="-250 -250 500 500" aria-hidden="true"></svg></div>
+  <div>
+    <h1 id="title">A shared ring</h1>
+    <p class="lead" id="lead">Opening the link.</p>
+    <div class="actions" id="actions" hidden><a class="key key--main" id="add">Add to Ring Menu</a><button type="button" class="key" id="copy" hidden>Copy link</button></div>
+    <p class="help" id="help" hidden></p>
+    <ul class="slices" id="slices"></ul>
+    <p class="help" id="safe" hidden>The ring is inside the link itself. This site never receives it. Ring Menu shows you everything once more before it adds anything.</p>
+    <noscript><p class="lead">This page needs JavaScript to show the ring. You can also copy the whole link and open it in another browser.</p></noscript>
+  </div>
+</main>
+<script src="/ring.js"></script>
+<script src="/add/add.js"></script>
+</body>
+</html>

@@ -28,6 +28,12 @@ namespace RingMenu
             t.OnAccent = InkOn(a);
             return t;
         }
+        /// Gives a window's styles their colours.
+        public void Paint(ResourceDictionary r)
+        {
+            r["Page"] = new SolidColorBrush(Page); r["Text"] = new SolidColorBrush(Text); r["Dim"] = new SolidColorBrush(Dim); r["Edge"] = new SolidColorBrush(Edge);
+            r["Field"] = new SolidColorBrush(Field); r["Accent"] = new SolidColorBrush(Accent); r["OnAccent"] = new SolidColorBrush(OnAccent);
+        }
         static Color C(int rgb) { return Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb); }
 
         public static Color? Parse(string hex)
@@ -58,6 +64,9 @@ namespace RingMenu
         public Theme Theme;
         public string Title;              // name of a nested ring; null for the first one
         public string EmptyText = "Nothing here yet";
+        public string Query;              // what has been typed to find a shortcut; null when not finding
+        public string Note;               // shown in the middle instead of the title, such as the time left
+        public Song Song;                 // shown in the middle of the music ring
 
         int hot = None, selected = -1;
         double volume = -1;
@@ -185,8 +194,11 @@ namespace RingMenu
 
             Point at = c + dir * ((Outer + Inner) / 2);
             double size = 34 * (1 + 0.1 * h);
-            ImageSource img = s.IconKey == null ? null : Icons.Get(s.IconKey);
-            if (img != null)
+            List<Rect> screen = string.IsNullOrEmpty(s.Icon) ? Layouts.Picture(s) : null;
+            ImageSource img = s.Picture ?? (s.IconKey == null ? null : Icons.Get(s.IconKey));
+            if (s.Preview != null) DrawText(dc, s.Preview, TextFace, 10 * (1 + 0.06 * h), ink, at, 62, 3);
+            else if (screen != null) DrawScreen(dc, screen, ink, Theme.Mix(rest, lit, h), at, 1 + 0.1 * h);
+            else if (img != null)
             {
                 if (s.Kind == Kind.Web && string.IsNullOrEmpty(s.Icon))
                 {
@@ -208,6 +220,40 @@ namespace RingMenu
             dc.Pop();
         }
 
+        // A small screen with windows on it. The one drawn last is in front.
+        void DrawScreen(DrawingContext dc, List<Rect> windows, Color ink, Color back, Point at, double k)
+        {
+            const double wide = 36, high = 24;
+            Rect all = new Rect(at.X - wide * k / 2, at.Y - high * k / 2, wide * k, high * k);
+            Pen line = new Pen(new SolidColorBrush(ink), 1.6);
+            dc.DrawRoundedRectangle(null, line, all, 4, 4);
+            dc.PushClip(new RectangleGeometry(all, 4, 4));
+            for (int i = windows.Count - 1; i >= 0; i--)
+            {
+                Rect r = new Rect(all.X + windows[i].X * all.Width, all.Y + windows[i].Y * all.Height, windows[i].Width * all.Width, windows[i].Height * all.Height);
+                r.Inflate(-Math.Min(2.6, r.Width / 2), -Math.Min(2.6, r.Height / 2));
+                dc.DrawRoundedRectangle(new SolidColorBrush(windows.Count == 1 ? ink : Theme.Mix(back, ink, i == 0 ? 0.9 : 0.35)), windows.Count == 1 ? null : new Pen(new SolidColorBrush(back), 1.5), r, 2, 2);
+            }
+            dc.Pop();
+        }
+
+        /// The cover fills the middle, darkened so the title reads on any picture.
+        void DrawSong(DrawingContext dc, Point c, double r, double width)
+        {
+            Color ink = Theme.Text, dim = Theme.Dim;
+            if (Song.Cover != null)
+            {
+                dc.DrawEllipse(new ImageBrush(Song.Cover) { Stretch = Stretch.UniformToFill }, null, c, r, r);
+                dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(165, 0, 0, 0)), new Pen(new SolidColorBrush(Theme.Edge), 1), c, r, r);
+                ink = Colors.White; dim = Color.FromRgb(0xDD, 0xDD, 0xDD);
+            }
+            bool artist = Song.Artist != "";
+            FormattedText title = Lay(Song.Title, TextFace, 12.5, ink, width, artist ? 3 : 4), by = artist ? Lay(Song.Artist, TextFace, 10.5, dim, width - 14, 1) : null;
+            double tall = title.Height + (artist ? by.Height + 3 : 0);
+            dc.DrawText(title, new Point(c.X - width / 2, c.Y - tall / 2));
+            if (artist) dc.DrawText(by, new Point(c.X - width / 2 + 7, c.Y - tall / 2 + title.Height + 3));
+        }
+
         void DrawCenter(DrawingContext dc, Point c)
         {
             bool over = hot == Center;
@@ -215,6 +261,13 @@ namespace RingMenu
             Color fill = Editing && over ? Theme.Accent : Theme.Center;
             dc.DrawEllipse(new SolidColorBrush(fill), new Pen(new SolidColorBrush(Theme.Edge), 1), c, r, r);
             if (volume >= 0) { DrawVolume(dc, c, r); return; }
+            if (Song != null) { DrawSong(dc, c, r, width); return; }
+            if (Query != null)
+            {
+                DrawText(dc, Query, TextFace, 15, Theme.Text, c + new Vector(0, -15), width - 4, 1);
+                DrawText(dc, hot >= 0 && hot < Items.Count ? Items[hot].Name : Items.Count == 0 ? "Nothing found" : "", TextFace, 11.5, Theme.Dim, c + new Vector(0, 12), width, 2);
+                return;
+            }
             if (hot >= 0 && hot < Items.Count)
             {
                 DrawText(dc, Items[hot].Name, TextFace, 13.5, Theme.Text, c, width, 3);
@@ -229,7 +282,7 @@ namespace RingMenu
             else if (Title != null)
             {
                 DrawText(dc, "\uE72B", GlyphFace, 14, ink, c + new Vector(0, -16), 60, 1);
-                DrawText(dc, Items.Count == 0 ? EmptyText : Title, TextFace, 12.5, ink, c + new Vector(0, 10), width, 2);
+                DrawText(dc, Items.Count == 0 ? EmptyText : Note ?? Title, TextFace, 12.5, ink, c + new Vector(0, 10), width, 2);
             }
             else DrawText(dc, "\uE711", GlyphFace, 14, ink, c, 60, 1);
         }
@@ -257,13 +310,18 @@ namespace RingMenu
 
         void DrawText(DrawingContext dc, string text, Typeface face, double size, Color color, Point at, double width, int lines)
         {
+            FormattedText f = Lay(text, face, size, color, width, lines);
+            dc.DrawText(f, new Point(at.X - width / 2, at.Y - f.Height / 2));
+        }
+        FormattedText Lay(string text, Typeface face, double size, Color color, double width, int lines)
+        {
             FormattedText f = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, size,
                 new SolidColorBrush(color), VisualTreeHelper.GetDpi(this).PixelsPerDip);
             f.TextAlignment = TextAlignment.Center;
             f.MaxTextWidth = width;
             f.MaxLineCount = lines;
             f.Trimming = TextTrimming.CharacterEllipsis;
-            dc.DrawText(f, new Point(at.X - width / 2, at.Y - f.Height / 2));
+            return f;
         }
 
         Geometry Annulus(Point c, double corner)

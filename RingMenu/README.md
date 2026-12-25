@@ -10,6 +10,7 @@ Run `RingMenu.exe`. It lives in the system tray.
 - **Tap Alt + Q**, then click a slice. Holding Alt + Q works like holding the button.
 - A slice with a short bar on its edge opens another ring. While holding, rest on it for a moment. The middle takes you back.
 - Scroll while the ring is open to change the volume.
+- Start typing while the ring is open to find any shortcut in any of your rings. Enter opens the highlighted one.
 - Keyboard: 1 to 9 opens a slice, arrow keys and Enter also work, Backspace goes back, Esc closes.
 - Right-click a slice to edit it. Click the tray icon to edit everything.
 
@@ -17,6 +18,15 @@ Run `RingMenu.exe`. It lives in the system tray.
 
 Open an app, file, folder or website; run a Windows action; open another ring; open several things at once;
 press keys; type text; list your open windows or recent files. Each ring holds up to 12.
+
+These rings fill themselves too:
+
+- **Clipboard history**: the last things you copied. Choose one and it's pasted where you were; right-click one to forget it.
+  It works once a ring has this slice. It is kept in memory only, skips what a password manager marks as private, and can be turned off in Settings.
+- **Window layouts**: puts the window in a half, a corner, the centre or full screen. **Setups** remembers where all your windows are and brings them back, starting apps that are closed.
+- **Selected text**: searches or translates what you selected, or changes it to capitals, title case or small letters. Searching and translating open a website with that text.
+- **Music**: play, pause, next and previous, with the song that's playing in the middle.
+- **Timer**: 5 minutes to an hour, with a reminder in the corner of the screen. Timers stop when Ring Menu closes.
 
 An app ring replaces your main ring while that app is in front. The desktop and taskbar always show your main ring.
 
@@ -29,6 +39,14 @@ In `shortcuts.json`, `app` can name several programs (`"chrome.exe;brave.exe"`),
 and `icon` can be `glyph:E710` (a code from Segoe Fluent Icons) or `letters:PL`.
 
 Typed text is stored unencrypted, so don't use it for passwords.
+
+## Sharing, backup and sync
+
+- **Share** in the editor gives a link or a `.ringmenu` file. The link opens a page that shows the ring and hands it to Ring Menu; the ring is inside the link and never reaches the site.
+  Shortcuts to files, folders and programs that only exist on your PC are left out, and Ring Menu shows the whole ring before it adds one.
+  To open these links, the app registers `ringmenu:` and `.ringmenu` for your Windows user when it starts.
+- **Save a backup** in Settings puts your rings, settings and icons in one zip file. **Restore a backup** brings them back and keeps what you had in another zip.
+- **Sync** keeps your rings the same on several PCs through a folder you choose, such as one in OneDrive. If two PCs change them at the same time, the newer change stays and the other is kept in a zip next to your settings.
 
 ## Updates
 

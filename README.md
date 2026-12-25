@@ -4,6 +4,8 @@ A small app for Windows and Linux: hold the middle mouse button and a ring of yo
 
 Slices can open apps, files, folders and websites, press keys, type text, run several things at once or open another ring. The ring can change with the app in front; 28 ready-made rings are included, from browsers and Office to AutoCAD, Premiere Pro, After Effects and Filmora.
 
+On Windows there are also rings for clipboard history, window layouts, selected text, music and timers. You can type to find a shortcut, share a ring as a link, and back up or sync your rings.
+
 - **Site and film:** https://ring-menu.vercel.app
 - **Download:** [RingMenu.exe](https://github.com/akshdeeps001/Ring-Menu/releases/latest/download/RingMenu.exe) ![Downloads](https://img.shields.io/github/downloads/akshdeeps001/Ring-Menu/total?label=downloads&color=fdb93a). No installer; needs Windows 10 or 11. The exe isn't code-signed, so Windows may show a SmartScreen warning the first time.
 - **Linux:** `curl -fsSL https://ring-menu.vercel.app/install.sh | sh`. What works on X11 and on Wayland is in [`linux/README.md`](linux/README.md).
@@ -17,7 +19,7 @@ Slices can open apps, files, folders and websites, press keys, type text, run se
 | `linux/` | The Linux app. Python and GTK 3, built into one file, with its tests |
 | `website/` | The site, plain HTML, CSS and JavaScript. Vercel publishes this folder on every push to `main` |
 | `launch-video/` | The launch film in 1440p at 60 fps. Picture and sound are drawn and synthesised in code |
-| `tools/` | `build-site.mjs` writes the home page, `check.mjs` tests the site and the film |
+| `tools/` | `build-site.mjs` writes the home page (`website/add/` is the page behind shared rings), `check.mjs` tests the site and the film |
 
 The app keeps your shortcuts in `shortcuts.json` and `icons/` next to the exe or in `%LOCALAPPDATA%\RingMenu`. Both are ignored by git.
 
