@@ -276,8 +276,9 @@ class Popup(Gtk.Window):
 
     def _lost(self, *_):
         # On Wayland a click on another screen takes the focus away. On X11 the ring never has it.
+        # A keyboard layout change takes it away for an instant too, so look again before closing.
         if not self.x11 and self.open and time.monotonic() - self.opened > 0.5:
-            self.close_ring()
+            GLib.timeout_add(200, lambda: self.open and not self.has_toplevel_focus() and self.close_ring() or False)
         return False
 
     def _wheel(self, _w, e):

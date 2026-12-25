@@ -1,6 +1,7 @@
 // node tools/build-site.mjs   writes website/index.html. Run it again whenever the exe changes: the page prints its size and SHA-256.
 import fs from 'node:fs'; import '../website/ring.js'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const shot = fs.readFileSync(new URL('../website/media/settings.png', import.meta.url)), version = JSON.parse(fs.readFileSync(new URL('../website/update.json', import.meta.url), 'utf8')).version;
+const linux = JSON.parse(fs.readFileSync(new URL('../website/update-linux.json', import.meta.url), 'utf8')); // tools/release-linux.mjs writes it
 const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = 'https://ring-menu.vercel.app/', exe = fs.readFileSync(root + 'download/RingMenu.exe'), sha = crypto.createHash('sha256').update(exe).digest('hex'), kb = Math.round(exe.length / 1024);
 const mark = (s) => `<svg viewBox="-160 -160 320 320" width="${s}" height="${s}" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<path d="${R.slice(0, 0, i, 8, 150, 66, 8, 18)}" fill="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke-width="16" stroke-linejoin="round"/>`).join('')}</svg>`;
 const holds = [['App, file or folder', 'windows', 'Drop it on the ring, or pick it from a list.'], ['Website', 'globe', 'Paste an address. The site’s icon comes with it.'], ['Another ring', 'ring', 'Rest on the slice and a second ring opens around your pointer.'], ['Several things at once', 'layers', 'One slice for everything you open each morning.'], ['Key press', 'keyboard', 'Ctrl + Shift + T, or any other combination.'], ['Typed text', 'text', 'An address or a reply, typed where you were writing.'], ['Open windows, recent files', 'recent', 'Rings that fill themselves.']];
@@ -8,8 +9,8 @@ const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${R.ic
 const qa = [['Will middle click still work?', 'Yes. Quick middle clicks and drags still reach your other apps. Only holding the button still opens the ring, and you can switch to a side button, Ctrl + right-click, or the keyboard.'],
   ['What leaves my PC?', 'Your rings and settings stay in a file on your PC. The app goes online for two things: fetching the icon of a website you add, and asking this site once a day whether there is a new version. You can turn the second one off.'],
   ['How do I get updates?', 'They install themselves while you’re away from the PC, and your rings stay as they are. If you’d rather decide each time, choose Tell me first in Settings.'],
-  ['How do I remove it?', 'Turn off Start with Windows in Settings, quit from the tray icon and delete RingMenu.exe. Your settings are in %LOCALAPPDATA%\\RingMenu; delete that folder too.'],
-  ['Anything it can’t do?', 'It can’t press keys in apps that run as administrator. Typed text is saved unencrypted, so keep passwords out of it.']];
+  ['How do I remove it?', 'Turn off Start with Windows in Settings, quit from the tray icon and delete RingMenu.exe. Your settings are in %LOCALAPPDATA%\\RingMenu; delete that folder too. On Linux, run <code>~/.local/bin/ring-menu --uninstall</code>; your settings stay in ~/.config/ring-menu.'],
+  ['Anything it can’t do?', 'On Windows, it can’t press keys in apps that run as administrator. In a Linux session on Wayland, the ring opens with the keyboard only and can’t press keys in other apps. Typed text is saved unencrypted, so keep passwords out of it.']];
 // Letters that can turn up one by one; screen readers get the plain words.
 const letters = (text) => { let i = 0; return text.split(' ').map((w) => `<span class="word">${[...w].map((c) => `<span class="ltr" style="--i:${i++}">${c}</span>`).join('')}</span>`).join(' '); };
 const spot = (name, inside = '') => `<div class="spot" data-spot="${name}" aria-hidden="true">${inside}</div>`;
@@ -24,9 +25,9 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ring Menu: your shortcuts, at your pointer</title>
-<meta name="description" content="A free Windows app. Hold the middle mouse button and a ring of your shortcuts opens at the pointer. Point, let go, done.">
+<meta name="description" content="A free app for Windows and Linux. Hold the middle mouse button and a ring of your shortcuts opens at the pointer. Point, let go, done.">
 <meta property="og:title" content="Ring Menu">
-<meta property="og:description" content="Hold the middle mouse button and a ring of your shortcuts opens at the pointer. Free for Windows.">
+<meta property="og:description" content="Hold the middle mouse button and a ring of your shortcuts opens at the pointer. Free for Windows and Linux.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="${SITE}media/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -49,8 +50,8 @@ const html = `<!DOCTYPE html>
   <div class="wrap">
     <div>
       <h1 aria-label="Open anything, right at your pointer"><span aria-hidden="true">${letters('Open anything, right at your pointer')}</span></h1>
-      <p class="lead">Hold the middle mouse button, point at a shortcut, let go.</p>
-      <div class="actions"><a class="key key--main" href="download/RingMenu.exe" download>Download for Windows</a><a class="key" href="#film">Watch the film</a></div>
+      <p class="lead">Hold the middle mouse button, point at a shortcut, let go. Free for Windows and Linux.</p>
+      <div class="actions"><a class="key key--main" id="get" href="download/RingMenu.exe" download>Download for Windows</a><a class="key" href="#film">Watch the film</a></div>
     </div>
     ${spot('hero', `<noscript>${mark(420)}</noscript>`)}
   </div>
@@ -148,8 +149,8 @@ const html = `<!DOCTYPE html>
   <div class="wrap">
     ${spot('download')}
     <h2>Ring Menu</h2>
-    <p class="lead">One small file, nothing to install. Run it and the ring is ready.</p>
-    <a class="key key--main" href="download/RingMenu.exe" download>Download RingMenu.exe</a>
+    <p class="lead">One small file. Run it and the ring is ready.</p>
+    <div class="actions"><a class="key key--main" href="download/RingMenu.exe" download>Download for Windows</a><a class="key" href="#linux">Get it for Linux</a></div>
     <dl class="facts">
       <div><dt>Price</dt><dd>Free</dd></div>
       <div><dt>Version</dt><dd>${version}, ${kb} KB</dd></div>
@@ -157,11 +158,23 @@ const html = `<!DOCTYPE html>
       <div class="wide"><dt>First start</dt><dd>The app isn’t code-signed yet, so Windows may show a “Windows protected your PC” notice. Check that the SHA-256 matches your file before you choose to run it.</dd></div>
       <div class="wide"><dt>SHA-256</dt><dd class="sum">${sha}</dd></div>
     </dl>
+    <div class="linux" id="linux">
+      <h3>On Linux</h3>
+      <p>Paste this into a terminal. It checks the download, adds Ring Menu to your app menu and starts it. No root needed.</p>
+      <div class="cmd"><code id="cmd">curl -fsSL ${SITE}install.sh | sh</code><button type="button" class="key" id="copy" hidden>Copy</button></div>
+      <dl class="facts">
+        <div><dt>Version</dt><dd>${linux.version}, ${Math.round(linux.size / 1024)} KB</dd></div>
+        <div><dt>The script</dt><dd><a href="install.sh">Read it first</a></dd></div>
+        <div class="wide"><dt>Runs on</dt><dd>Tested on Ubuntu, Debian, Fedora and Arch. Other desktops with Python 3.8 and GTK 3 should work too.</dd></div>
+        <div class="wide"><dt>X11 sessions</dt><dd>The held mouse button, app rings, key presses and typed text work as they do on Windows.</dd></div>
+        <div class="wide"><dt>Wayland sessions</dt><dd>The ring opens with a keyboard shortcut. Wayland keeps apps apart, so the held mouse button, app rings, key presses, typed text and open windows don’t work there.</dd></div>
+      </dl>
+    </div>
   </div>
 </section>
 </main>
 
-<footer><p class="wrap">An independent app for Windows, not made by or connected with Microsoft, Autodesk, Adobe or any other company named here. App names are trademarks of their owners.</p></footer>
+<footer><p class="wrap">An independent app for Windows and Linux, not made by or connected with Microsoft, Autodesk, Adobe or any other company named here. App names are trademarks of their owners.</p></footer>
 <canvas id="anywhere" aria-hidden="true" hidden></canvas>
 <script src="ring.js"></script>
 <script src="engine.js"></script>

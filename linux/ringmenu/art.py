@@ -12,6 +12,7 @@ TAU = math.pi * 2
 
 LINES = dict(DATA['icons'])   # the same pictures as the site; these are only needed here
 LINES.update({
+    'clipboard': 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 2h6v5H9ZM8 13h8M8 17h5',
     'dots': 'M5 12h.01M12 12h.01M19 12h.01', 'check': 'M4 12l5 5L20 6', 'info': 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6M12 7h.01',
     'redo': 'M21 7v6h-6M3 17a9 9 0 0 1 15-6.7L21 13', 'list': 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01', 'chat': 'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 1-2Z',
     'print': 'M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7Z', 'screen': 'M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 21h8M12 17v4',

@@ -51,3 +51,16 @@
   addEventListener('auxclick', (e) => { if (chosen) { e.preventDefault(); chosen = false; } }, true); // a quick middle click on a link still opens a new tab
   addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); }); addEventListener('blur', stop); addEventListener('pointercancel', stop);
 })();
+
+// The first button offers the version for this computer, and the Linux command can be copied.
+(() => {
+  const get = document.getElementById('get'), copy = document.getElementById('copy');
+  if (/Linux|X11/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgent)) { get.textContent = 'Get it for Linux'; get.href = '#linux'; get.removeAttribute('download'); }
+  if (!navigator.clipboard) return;
+  copy.hidden = false; let timer = 0;
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); copy.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(document.getElementById('cmd')); copy.textContent = 'Press Ctrl + C'; }
+    clearTimeout(timer); timer = setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+  });
+})();

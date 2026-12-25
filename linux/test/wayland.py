@@ -89,6 +89,10 @@ class Gnome:
 
 
 IN = Sway() if KIND == 'sway' else Gnome()
+if KIND == 'gnome':                      # it starts in its overview, and the pointer passes the corner that opens it
+    sh('gsettings', 'set', 'org.gnome.desktop.interface', 'enable-hot-corners', 'false')
+    sh('gdbus', 'call', '--session', '--dest', 'org.gnome.Shell', '--object-path', '/org/gnome/Shell', '--method', 'org.freedesktop.DBus.Properties.Set', 'org.gnome.Shell', 'OverviewActive', '<false>')
+    time.sleep(1)
 os.makedirs(os.path.dirname(CONF), exist_ok=True)
 mark = HOME + '/marks'
 with open(HOME + '/m.sh', 'w') as f:

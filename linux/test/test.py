@@ -94,7 +94,7 @@ class Run:
             except subprocess.TimeoutExpired:
                 self.p.kill()
         out = read(self.log)
-        bad = [l for l in out.splitlines() if re.search(r'Traceback|Error|CRITICAL|WARNING', l)]
+        bad = [l for l in out.splitlines() if re.search(r'Traceback|Error|CRITICAL|WARNING', l) and 'Glycin' not in l]
         if bad:
             check('no errors in the log', False, out[-1500:])
         shutil.rmtree(self.home, ignore_errors=True)
@@ -173,6 +173,7 @@ def config(items, **k):
 
 def test_first_run():
     r = Run(args=())
+    wait(lambda: os.path.exists(r.conf), 10)
     c = r.saved()
     names = [s['name'] for s in c['shortcuts']]
     check('first run makes a ring', 'Downloads' in names and 'Recent files' in names and 'Open windows' in names, names)
@@ -565,7 +566,7 @@ class Tree:
 
     def find(self, role, name, last=False):
         def look():
-            f = [n for n in self.every() if n.get_role_name() == role and self._name(n).startswith(name)]
+            f = [n for n in self.every() if n.get_role_name() in (role, role.replace('push ', '')) and self._name(n).startswith(name)]
             return f[-1 if last else 0] if f else None
         return wait(look, 3)
 

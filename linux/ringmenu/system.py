@@ -139,8 +139,8 @@ def recent():
 
 # ---- Actions ----
 
-def call(bus, name, path, interface, method, args=None, reply=None):
-    return Gio.bus_get_sync(bus, None).call_sync(name, path, interface, method, args, GLib.VariantType(reply) if reply else None, Gio.DBusCallFlags.NONE, 3000, None)
+def call(bus, name, path, interface, method, args=None, reply=None, wait=3000):
+    return Gio.bus_get_sync(bus, None).call_sync(name, path, interface, method, args, GLib.VariantType(reply) if reply else None, Gio.DBusCallFlags.NONE, wait, None)
 
 
 SESSION = Gio.BusType.SESSION
@@ -274,7 +274,7 @@ class Volume:
 def _look(key):
     """A setting every newer desktop shares: whether it is dark, and its highlight colour."""
     try:
-        v = call(SESSION, 'org.freedesktop.portal.Desktop', '/org/freedesktop/portal/desktop', 'org.freedesktop.portal.Settings', 'Read', GLib.Variant('(ss)', ('org.freedesktop.appearance', key))).unpack()[0]
+        v = call(SESSION, 'org.freedesktop.portal.Desktop', '/org/freedesktop/portal/desktop', 'org.freedesktop.portal.Settings', 'Read', GLib.Variant('(ss)', ('org.freedesktop.appearance', key)), wait=700).unpack()[0]
         return v
     except GLib.Error:
         return None

@@ -121,6 +121,7 @@ class App(Gtk.Application):
 
     def _watch_look(self):
         self.look_changed()
+        GLib.timeout_add_seconds(20, lambda: self.look_changed())      # right after signing in, the desktop may not be ready to say yet
         Gtk.Settings.get_default().connect('notify::gtk-theme-name', self.look_changed)
         try:
             self.portal = Gio.bus_get_sync(Gio.BusType.SESSION, None)
