@@ -37,6 +37,10 @@ def check(name, ok, more=''):
 
 
 class Sway:
+    def __init__(self):                  # a keyboard that stays connected, as a real one does; the keys below come and go with their own
+        self.board = subprocess.Popen(['wtype', '-k', 'Escape', '-s', '95000'])
+        time.sleep(0.5)
+
     def move(self, x, y):
         sh('swaymsg', 'seat', 'seat0', 'cursor', 'set', str(x), str(y))
 
@@ -101,6 +105,12 @@ os.chmod(HOME + '/m.sh', 0o755)
 marks = lambda: open(mark).read().split() if os.path.exists(mark) else []
 with open(CONF, 'w') as f:
     json.dump({'hotkey': 'Alt+Q', 'theme': 'dark', 'updates': 'off', 'shortcuts': [{'name': 'M%d' % i, 'target': HOME + '/m.sh', 'args': 'm%d' % i, 'icon': 'line:play'} for i in range(4)] + [{'name': 'Keys', 'target': 'keys:Ctrl+C'}, {'name': 'In', 'target': 'ring:', 'items': [{'name': 'Deep', 'target': HOME + '/m.sh', 'args': 'deep'}, {'name': 'B', 'target': 'main:'}]}]}, f)
+def open_ring():
+    """GNOME gives the keyboard to a window its own shortcut opened, not to one a script opened."""
+    IN.key('q', 'alt') if KIND == 'gnome' else subprocess.run([APP, '--open'], timeout=15)
+    time.sleep(1.2)
+
+
 log = open(OUT + '/app.log', 'w')
 p = subprocess.Popen([APP, '--background'], stdout=log, stderr=subprocess.STDOUT)
 time.sleep(4)
@@ -122,22 +132,31 @@ else:                                    # this session has no mouse, so the rin
     IN.key('Return')
 check('the ring opens, at the pointer if there is one, and chooses', wait(lambda: marks() == ['m0']), marks())
 time.sleep(0.4)
-IN.move(500, 350)
-subprocess.run([APP, '--open'], timeout=15)
-time.sleep(1.2)
+if KIND == 'gnome':
+    for i, (x, y) in enumerate(((350, 300), (900, 500), (420, 520))):
+        IN.move(x, y)
+        time.sleep(0.3)
+        open_ring()
+        IN.shot('ring-at-%d' % i)
+        IN.move(x + 87, y - 50)
+        time.sleep(0.3)
+        IN.click()
+        check('it opens at the pointer again, at %d, %d' % (x, y), wait(lambda: marks() == ['m0'] + ['m1'] * (i + 1)), marks())
+        time.sleep(0.4)
+    IN.move(500, 350)
+open_ring()
 IN.key('3')
 check('number keys choose', wait(lambda: marks()[-1:] == ['m2']), marks())
 time.sleep(0.4)
-subprocess.run([APP, '--open'], timeout=15)
-time.sleep(1.2)
+open_ring()
 IN.key('6')
 time.sleep(0.5)
 IN.shot('ring-inside')
 IN.key('1')
 check('a ring inside works', wait(lambda: marks()[-1:] == ['deep']), marks())
 n = len(marks())
-subprocess.run([APP, '--open'], timeout=15)
-time.sleep(1.2)
+open_ring()
+IN.shot('before-esc')
 IN.key('Escape')
 time.sleep(0.5)
 IN.key('1')
@@ -173,5 +192,7 @@ print(sh(APP, '--uninstall') if KIND == 'gnome' else sh(APP, '--quit'))
 check('quits', wait(lambda: p.poll() is not None), '')
 if KIND == 'gnome':
     check('uninstall gives the shortcut back', 'ring-menu/' not in sh('gsettings', 'get', 'org.gnome.settings-daemon.plugins.media-keys', 'custom-keybindings'))
+if KIND == 'sway':
+    IN.board.kill()
 print('%d failed' % len(failed))
 sys.exit(bool(failed))

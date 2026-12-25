@@ -72,6 +72,10 @@ class Popup(Gtk.Window):
         if self.x11:
             self._place(self._pointer())
         self._fade()
+        if not self.x11 and self.get_realized():
+            self.unrealize()                   # with the same window as last time, GTK thinks the pointer never left and doesn't say where it is
+            if not self.layered:
+                self.maximize()
         self.show_all()
         if self.x11:
             self._grab()

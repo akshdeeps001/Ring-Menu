@@ -2,10 +2,11 @@
 // Builds the Linux app, copies it to the site with its installer, and writes website/update-linux.json, signed with the same key as the Windows one (see release.mjs).
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { KEY, modulus } from './release.mjs'; import { build, linuxVersion } from './build-linux.mjs';
+export const linuxText = (r) => ['RingMenu for Linux', r.version, r.size, r.sha256, ...r.notes].join('\n');
 export function releaseLinux(file, version, notes, pem) {
   if (!/^\d+\.\d+(\.\d+)?$/.test(version) || notes.some((n) => /[\r\n]/.test(n) || !n.trim())) throw new Error('a version like 2.4 and one-line notes are needed');
   const r = { version, size: file.length, sha256: crypto.createHash('sha256').update(file).digest('hex'), notes };
-  return { ...r, signature: crypto.sign('sha256', Buffer.from(['RingMenu for Linux', r.version, r.size, r.sha256, ...notes].join('\n')), pem).toString('base64') };
+  return { ...r, signature: crypto.sign('sha256', Buffer.from(linuxText(r)), pem).toString('base64') };
 }
 export const installer = (root, sha) => fs.readFileSync(path.join(root, 'linux', 'install.sh'), 'utf8').replaceAll('\r\n', '\n').replace('@SHA256@', sha);
 

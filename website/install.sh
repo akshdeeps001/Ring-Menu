@@ -8,7 +8,7 @@ stop() { printf '%s\n' "$*" >&2; exit 1; }
 
 main() {
   site="${RING_MENU_SITE:-https://ring-menu.vercel.app}"
-  sum='0ea589ece66ccb25c75cdf0d4827f374c81fb17c4e02ecccb79b3ae15eb9a005'
+  sum='85d3393886994f0a5dd8dc6ba81aca896ca6172406bdc4b68e7fd1e1e4245f22'
   [ "$(uname -s)" = Linux ] || stop 'This is the Linux version of Ring Menu. The Windows one is at https://ring-menu.vercel.app'
   [ "$(id -u)" -ne 0 ] || stop 'Run this as yourself, without sudo. Ring Menu installs for one user.'
   [ -x /usr/bin/python3 ] || stop 'Ring Menu needs Python 3. Install the package "python3", then run this again.'
