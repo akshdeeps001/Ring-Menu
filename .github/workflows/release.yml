@@ -1,14 +1,15 @@
-# Publishes the Windows app as a GitHub release, once for each new version. The site's download button points at the
-# newest release, and GitHub counts the downloads. Installed copies update from the site, so they are not in the count.
+# Puts each new version of the Windows and Linux apps on GitHub's releases page, which counts downloads. The site's Windows
+# button and the Linux installer download from there. Installed copies update from the site, so they are not in the count.
 name: Release
 on:
   push:
     branches: [main]
-    paths: [website/update.json, .github/workflows/release.yml]
+    paths: [website/update.json, website/update-linux.json, .github/workflows/release.yml]
 permissions:
   contents: write
+concurrency: release
 jobs:
-  windows:
+  release:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -17,8 +18,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          v=$(jq -r .version website/update.json); sum=$(jq -r .sha256 website/update.json)
-          echo "$sum  website/download/RingMenu.exe" | sha256sum -c -
-          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already out"; exit 0; fi
-          { jq -r '.notes[] | "- " + .' website/update.json; printf '\nFor Windows 10 and 11. The app is not code-signed yet, so Windows may show a warning the first time.\n\nSHA-256: `%s`\n' "$sum"; } > notes.md
-          gh release create "v$v" website/download/RingMenu.exe --target "$GITHUB_SHA" --title "Ring Menu $v" --notes-file notes.md --latest
+          cd website
+          put() { # feed, file, what it is for
+            v=$(jq -r .version "$1"); sum=$(jq -r .sha256 "$1"); name=$(basename "$2")
+            echo "$sum  $2" | sha256sum -c -
+            # Never "latest" by default: the Windows button needs the newest release that has the Windows app.
+            gh release view "v$v" >/dev/null 2>&1 || gh release create "v$v" --target "$GITHUB_SHA" --title "Ring Menu $v" --notes '' --latest=false
+            if gh release view "v$v" --json assets --jq '.assets[].name' | grep -qx "$name"; then echo "$name $v is already out"; return; fi
+            gh release upload "v$v" "$2"
+            { gh release view "v$v" --json body --jq .body; printf '\n## %s\n\n' "$3"; jq -r '.notes[] | "- " + .' "$1"; printf '\nSHA-256 of `%s`: `%s`\n' "$name" "$sum"; } > ../notes.md
+            gh release edit "v$v" --notes-file ../notes.md
+          }
+          put update.json download/RingMenu.exe 'Windows 10 and 11'
+          gh release edit "v$(jq -r .version update.json)" --latest
+          put update-linux.json download/ring-menu 'Linux'

@@ -35,4 +35,4 @@ Hold the middle mouse button, point, let go. Or tap Alt + Q and click. Everythin
 
 - `node tools/build-linux.mjs` writes `linux/ring-menu`. Node is all it needs, on any system.
 - `linux/test/run.sh OUT` drives the real app with a real mouse and keyboard on a hidden screen; `linux/test/wayland.sh gnome OUT` does so inside GNOME. GitHub runs both on every change, on Ubuntu, Debian, Fedora and Arch.
-- To publish: raise `VERSION` in `ringmenu/__init__.py`, run `node tools/release-linux.mjs "What is new"`, then `node tools/check.mjs page`, commit and push.
+- To publish: raise `VERSION` in `ringmenu/__init__.py`, run `node tools/release-linux.mjs "What is new"`, then `node tools/check.mjs page`, commit and push. GitHub adds the file to its releases, which the installer downloads from and which count downloads. Installed copies update from the site and are not counted.

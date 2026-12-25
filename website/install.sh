@@ -7,7 +7,9 @@ set -eu
 stop() { printf '%s\n' "$*" >&2; exit 1; }
 
 main() {
-  site="${RING_MENU_SITE:-https://ring-menu.vercel.app}"
+  # GitHub first, because it counts downloads. The site has the same file if GitHub can't be reached.
+  from='https://github.com/akshdeeps001/Ring-Menu/releases/download/v2.3/ring-menu https://ring-menu.vercel.app/download/ring-menu'
+  [ -z "${RING_MENU_SITE:-}" ] || from="$RING_MENU_SITE/download/ring-menu"
   sum='85d3393886994f0a5dd8dc6ba81aca896ca6172406bdc4b68e7fd1e1e4245f22'
   [ "$(uname -s)" = Linux ] || stop 'This is the Linux version of Ring Menu. The Windows one is at https://ring-menu.vercel.app'
   [ "$(id -u)" -ne 0 ] || stop 'Run this as yourself, without sudo. Ring Menu installs for one user.'
@@ -15,10 +17,14 @@ main() {
 
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
-  if command -v curl >/dev/null 2>&1; then curl -fsSL "$site/download/ring-menu" -o "$tmp/ring-menu"
-  elif command -v wget >/dev/null 2>&1; then wget -qO "$tmp/ring-menu" "$site/download/ring-menu"
+  if command -v curl >/dev/null 2>&1; then get() { curl -fsSL --connect-timeout 10 "$1" -o "$2" 2>/dev/null; }
+  elif command -v wget >/dev/null 2>&1; then get() { wget -q -T 10 -t 1 -O "$2" "$1"; }
   else stop 'This needs curl or wget.'; fi
-  printf '%s  %s\n' "$sum" "$tmp/ring-menu" | sha256sum -c - >/dev/null 2>&1 || stop "The download is damaged or was changed on the way. Nothing was installed. Try again in a minute."
+  good=''
+  for url in $from; do
+    if get "$url" "$tmp/ring-menu" && printf '%s  %s\n' "$sum" "$tmp/ring-menu" | sha256sum -c - >/dev/null 2>&1; then good=yes; break; fi
+  done
+  [ -n "$good" ] || stop "The download didn't arrive, or was changed on the way. Nothing was installed. Check your connection and try again in a minute."
 
   /usr/bin/python3 "$tmp/ring-menu" --check || stop 'Nothing was installed. Run this again once that is there.'
 

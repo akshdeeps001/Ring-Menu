@@ -8,7 +8,7 @@ export function releaseLinux(file, version, notes, pem) {
   const r = { version, size: file.length, sha256: crypto.createHash('sha256').update(file).digest('hex'), notes };
   return { ...r, signature: crypto.sign('sha256', Buffer.from(linuxText(r)), pem).toString('base64') };
 }
-export const installer = (root, sha) => fs.readFileSync(path.join(root, 'linux', 'install.sh'), 'utf8').replaceAll('\r\n', '\n').replace('@SHA256@', sha);
+export const installer = (root, sha, version = linuxVersion()) => fs.readFileSync(path.join(root, 'linux', 'install.sh'), 'utf8').replaceAll('\r\n', '\n').replace('@SHA256@', sha).replace('@VERSION@', version);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('..', import.meta.url)), site = path.join(root, 'website'), feed = path.join(site, 'update-linux.json'), notes = process.argv.slice(2);
