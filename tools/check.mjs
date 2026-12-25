@@ -41,6 +41,7 @@ const films = async () => { await film('ring-menu-launch.mp4', 1440); await film
 async function rest() {
   const got = Buffer.from(await (await fetch(u + 'download/RingMenu.exe')).arrayBuffer()), sha = crypto.createHash('sha256').update(got).digest('hex'), page = fs.readFileSync(root + '/website/index.html', 'utf8');
   log('download matches the app and the printed SHA-256', page.includes(sha) && got.equals(fs.readFileSync(root + '/RingMenu/RingMenu.exe')));
+  log('both download buttons use the counted release', page.split('href="https://github.com/akshdeeps001/Ring-Menu/releases/latest/download/RingMenu.exe"').length === 3 && !page.includes('href="download/'));
   const feed = await (await fetch(u + 'update.json')).json(), key = /<Modulus>([^<]+)/.exec(fs.readFileSync(root + '/RingMenu/src/Updater.cs', 'utf8'))[1], pub = crypto.createPublicKey({ key: { kty: 'RSA', n: Buffer.from(key, 'base64').toString('base64url'), e: 'AQAB' }, format: 'jwk' });
   log('update.json is signed and describes this exe', crypto.verify('sha256', Buffer.from(text(feed)), pub, Buffer.from(feed.signature, 'base64')) && feed.sha256 === sha && feed.size === got.length && feed.version === versionOf(root + '/website/download/RingMenu.exe'), feed.version);
   const lin = await (await fetch(u + 'update-linux.json')).json(), app = Buffer.from(await (await fetch(u + 'download/ring-menu')).arrayBuffer()), lsha = crypto.createHash('sha256').update(app).digest('hex'), py = fs.readFileSync(root + '/linux/ringmenu/updater.py', 'utf8');

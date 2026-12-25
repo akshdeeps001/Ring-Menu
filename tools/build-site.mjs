@@ -2,7 +2,8 @@
 import fs from 'node:fs'; import '../website/ring.js'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const shot = fs.readFileSync(new URL('../website/media/settings.png', import.meta.url)), version = JSON.parse(fs.readFileSync(new URL('../website/update.json', import.meta.url), 'utf8')).version;
 const linux = JSON.parse(fs.readFileSync(new URL('../website/update-linux.json', import.meta.url), 'utf8')); // tools/release-linux.mjs writes it
-const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = 'https://ring-menu.vercel.app/', exe = fs.readFileSync(root + 'download/RingMenu.exe'), sha = crypto.createHash('sha256').update(exe).digest('hex'), kb = Math.round(exe.length / 1024);
+const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = 'https://ring-menu.vercel.app/', GET = 'https://github.com/akshdeeps001/Ring-Menu/releases/latest/download/RingMenu.exe', // GitHub counts these; installed copies update from the site
+   exe = fs.readFileSync(root + 'download/RingMenu.exe'), sha = crypto.createHash('sha256').update(exe).digest('hex'), kb = Math.round(exe.length / 1024);
 const mark = (s) => `<svg viewBox="-160 -160 320 320" width="${s}" height="${s}" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<path d="${R.slice(0, 0, i, 8, 150, 66, 8, 18)}" fill="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke="${i === 1 ? 'var(--accent)' : '#7d8490'}" stroke-width="16" stroke-linejoin="round"/>`).join('')}</svg>`;
 const holds = [['App, file or folder', 'windows', 'Drop it on the ring, or pick it from a list.'], ['Website', 'globe', 'Paste an address. The site’s icon comes with it.'], ['Another ring', 'ring', 'Rest on the slice and a second ring opens around your pointer.'], ['Several things at once', 'layers', 'One slice for everything you open each morning.'], ['Key press', 'keyboard', 'Ctrl + Shift + T, or any other combination.'], ['Typed text', 'text', 'An address or a reply, typed where you were writing.'], ['Open windows, recent files', 'recent', 'Rings that fill themselves.']];
 const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${R.icons[n]}"/></svg>`;
@@ -51,7 +52,7 @@ const html = `<!DOCTYPE html>
     <div>
       <h1 aria-label="Open anything, right at your pointer"><span aria-hidden="true">${letters('Open anything, right at your pointer')}</span></h1>
       <p class="lead">Hold the middle mouse button, point at a shortcut, let go. Free for Windows and Linux.</p>
-      <div class="actions"><a class="key key--main" id="get" href="download/RingMenu.exe" download>Download for Windows</a><a class="key" href="#film">Watch the film</a></div>
+      <div class="actions"><a class="key key--main" id="get" href="${GET}">Download for Windows</a><a class="key" href="#film">Watch the film</a></div>
     </div>
     ${spot('hero', `<noscript>${mark(420)}</noscript>`)}
   </div>
@@ -150,7 +151,7 @@ const html = `<!DOCTYPE html>
     ${spot('download')}
     <h2>Ring Menu</h2>
     <p class="lead">One small file. Run it and the ring is ready.</p>
-    <div class="actions"><a class="key key--main" href="download/RingMenu.exe" download>Download for Windows</a><a class="key" href="#linux">Get it for Linux</a></div>
+    <div class="actions"><a class="key key--main" href="${GET}">Download for Windows</a><a class="key" href="#linux">Get it for Linux</a></div>
     <dl class="facts">
       <div><dt>Price</dt><dd>Free</dd></div>
       <div><dt>Version</dt><dd>${version}, ${kb} KB</dd></div>
