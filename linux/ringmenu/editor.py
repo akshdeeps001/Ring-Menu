@@ -54,16 +54,68 @@ def button(text, clicked):
     return b
 
 
-def flow(*children):
-    f = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6, min_children_per_line=1, max_children_per_line=12, halign=Gtk.Align.START)
-    for c in children:
-        put(f, c)
-    return f
+class Flow(Gtk.Container):
+    """Puts its children side by side, and on a new line when there is no more room."""
+    GAP = 6
 
+    def __init__(self, *children):
+        super().__init__()
+        self.set_has_window(False)
+        self.kids = []
+        for c in children:
+            self.add(c)
 
-def put(f, w):
-    f.add(w)
-    w.get_parent().set_can_focus(False)      # the button in it takes the focus itself
+    def do_child_type(self):
+        return Gtk.Widget.__gtype__
+
+    def do_add(self, w):
+        self.kids.append(w)
+        w.set_parent(self)
+
+    def do_remove(self, w):
+        if w in self.kids:
+            self.kids.remove(w)
+            w.unparent()
+            self.queue_resize()
+
+    def do_forall(self, _internal, call, *data):
+        for w in list(getattr(self, 'kids', ())):
+            call(w, *data)
+
+    def _lines(self, width):
+        """[(child, x, y, width, height)] and the height of it all."""
+        x, y, tall, r = 0, 0, 0, []
+        for c in self.kids:
+            if not c.get_visible():
+                continue
+            size = c.get_preferred_size()[1]
+            w, h = min(size.width, max(1, width)), size.height
+            if x and x + w > width:
+                x, y, tall = 0, y + tall + self.GAP, 0
+            r.append((c, x, y, w, h))
+            x, tall = x + w + self.GAP, max(tall, h)
+        return [(c, x, y + (max(o[4] for o in r if o[2] == y) - h) // 2, w, h) for c, x, y, w, h in r], y + tall
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_get_preferred_width(self):
+        w = [c.get_preferred_size()[1].width for c in self.kids if c.get_visible()] or [0]
+        return max(w), sum(w) + self.GAP * (len(w) - 1)
+
+    def do_get_preferred_height_for_width(self, width):
+        h = self._lines(width)[1]
+        return h, h
+
+    def do_get_preferred_height(self):
+        return self.do_get_preferred_height_for_width(self.do_get_preferred_width()[1])
+
+    def do_size_allocate(self, a):
+        self.set_allocation(a)
+        for c, x, y, w, h in self._lines(a.width)[0]:
+            r = Gdk.Rectangle()
+            r.x, r.y, r.width, r.height = a.x + x, a.y + y, w, h
+            c.size_allocate(r)
 
 
 def show(w, on):
@@ -127,7 +179,7 @@ class Editor:
 
     def _build(self):
         V, H = Gtk.Orientation.VERTICAL, Gtk.Orientation.HORIZONTAL
-        self.tabs = flow()
+        self.tabs = Flow()
         self.up = button('Back', self.go_up)
         self.where = label('')
         self.where.set_ellipsize(Pango.EllipsizeMode.START)
@@ -193,7 +245,7 @@ class Editor:
         b.pack_start(self.search, False, False, 0)
         b.pack_start(self.empty, False, False, 0)
         b.pack_start(self.scroll, True, True, 0)
-        b.pack_end(flow(self.add_file, self.add_folder, self.cancel), False, False, 4)
+        b.pack_end(Flow(self.add_file, self.add_folder, self.cancel), False, False, 4)
         return b
 
     @staticmethod
@@ -203,6 +255,7 @@ class Editor:
             b.pack_start(c, False, False, 0)
         s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         s.add(b)
+        b.set_focus_vadjustment(s.get_vadjustment())      # Tab scrolls along
         return s
 
     @staticmethod
@@ -235,13 +288,13 @@ class Editor:
         self.kind = label('', 'dim', wrap=True)
         self.inside = button('', lambda: self.current and self.go_inside(self.current))
         self.inside.set_halign(Gtk.Align.START)
-        self.colors = flow()
+        self.colors = Flow()
         self.reset_icon = button('Use the usual icon', self._reset_icon)
         self.try_it = button('Try it', self._try)
-        buttons = flow(button('Done', lambda: self.select(-1)), self.try_it, button('Remove', self._remove))
+        buttons = Flow(button('Done', lambda: self.select(-1)), self.try_it, button('Remove', self._remove))
         buttons.set_margin_top(18)
         return self._scrolled([label('Edit shortcut', 'head'), self._part('Name', self.name), self.target_part, self.args_part, self.keys_part, self.text_part, self.kind, self.inside,
-                               self._part('Colour', self.colors), flow(button('Choose an icon', self._pick_icon), self.reset_icon), buttons])
+                               self._part('Colour', self.colors), Flow(button('Choose an icon', self._pick_icon), self.reset_icon), buttons])
 
     def _settings_panel(self):
         c, x11 = self.config, self.core.x11
@@ -264,7 +317,7 @@ class Editor:
         self.manual = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         self.manual.pack_start(label('Add a shortcut in your desktop’s keyboard settings that runs this command:\n' + system.program() + ' --open', wrap=True), False, False, 0)
         self.manual.pack_start(copy, False, False, 0)
-        self.accents = flow()
+        self.accents = Flow()
         self._swatches(self.accents, c.accent, 'Same as the desktop', self._accent)
         self.login = Gtk.CheckButton(label='Start when I sign in', active=system.starts_at_login(), margin_top=12, halign=Gtk.Align.START)
         self.login.connect('toggled', lambda b: system.starts_at_login(b.get_active()))
@@ -292,7 +345,7 @@ class Editor:
             b.set_active(v == now)
         for b, v in r:
             b.connect('toggled', lambda b, v=v: b.get_active() and chosen(v))
-        return flow(*[b for b, _ in r])
+        return Flow(*[b for b, _ in r])
 
     @staticmethod
     def _swatches(box, now, none, chosen):
@@ -310,7 +363,7 @@ class Editor:
             r.append((b, h))
         for b, h in r:
             b.set_active(h == now or (h is None and not now))
-            put(box, b)
+            box.add(b)
         for b, h in r:
             b.connect('toggled', lambda b, h=h: b.get_active() and chosen(h))
         box.show_all()
@@ -354,11 +407,11 @@ class Editor:
             first = first or b
             b.set_active(r is self.app_ring)
             b.connect('clicked', lambda b, r=r: b.get_active() and r is not self.app_ring and self.open_root(r))
-            put(self.tabs, b)
+            self.tabs.add(b)
         if self.core.desk.can_list or rings:                     # without knowing the app in front they could never open
             b = button('App rings (%d)' % len(rings) if many else '+ App ring', self.choose_app)
             b.set_tooltip_text('A different ring while one app is in front')
-            put(self.tabs, b)
+            self.tabs.add(b)
         self.tabs.show_all()
         nested = len(self.path) > 1
         show(self.crumb, nested or self.app_ring)
@@ -535,8 +588,8 @@ class Editor:
         self.add_title.set_text(('Open or add an app ring' if self.config.app_rings else 'Which app is this ring for?') if self.choosing else 'Add something to open' if self.path[-1].multi else 'Add a shortcut')
         self.search.set_placeholder_text('Search apps' if self.choosing else 'Search apps, or type a web address')
         for w in (self.add_file, self.add_folder):
-            show(w.get_parent(), not self.choosing)
-        show(self.cancel.get_parent(), self.choosing)
+            show(w, not self.choosing)
+        show(self.cancel, self.choosing)
         self.panels.set_visible_child_name('add')
         self.search.set_text('')
         self.filter()
@@ -722,7 +775,7 @@ class Editor:
 
     def _icon_changed(self):
         self.core.save()
-        show(self.reset_icon.get_parent(), self.current.icon)
+        show(self.reset_icon, self.current.icon)
         self.area.queue_draw()
 
     def _color(self, c):
@@ -751,7 +804,7 @@ class Editor:
         self.filling = False
         self._swatches(self.colors, s.color, 'No colour', self._color)
         self._show_kind(s)
-        show(self.reset_icon.get_parent(), s.icon)
+        show(self.reset_icon, s.icon)
         self.panels.set_visible_child_name('edit')
 
     def _show_kind(self, s):
@@ -762,7 +815,7 @@ class Editor:
         show(self.text_part, k == 'text')
         show(self.inside, s.has_items)
         self.inside.set_label('Choose what opens' if k == 'multi' else 'Edit the ring inside')
-        show(self.try_it.get_parent(), not s.needs_window and not s.opens_ring)
+        show(self.try_it, not s.needs_window and not s.opens_ring)
         n = len(s.items or [])
         count = lambda before: 'Nothing in it yet.' if not n else before + '%d shortcut%s' % (n, '' if n == 1 else 's')
         missing = k == 'open' and s.target.startswith(('/', '~')) and not os.path.exists(expand(s.target))

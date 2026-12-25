@@ -106,7 +106,7 @@ class App(Gtk.Application):
         def app(found, name=None):
             if found:
                 r.append(Shortcut(name or found[1], 'app:' + found[0]))
-        app(system.default_app('inode/directory'), 'Files')
+        app(system.file_manager(), 'Files')
         r.append(Shortcut('Downloads', GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or os.path.expanduser('~/Downloads')))
         app(system.first_app('org.gnome.Ptyxis.desktop', 'org.gnome.Console.desktop', 'org.gnome.Terminal.desktop', 'org.kde.konsole.desktop', 'xfce4-terminal.desktop', 'mate-terminal.desktop', 'org.gnome.Terminator.desktop', 'debian-xterm.desktop', 'xterm.desktop'), 'Terminal')
         app(system.default_app('x-scheme-handler/https'))
@@ -130,6 +130,7 @@ class App(Gtk.Application):
 
     def look_changed(self, *_):
         self._dark, self._accent = system.is_dark(), system.accent()
+        art.FONT = system.font()
         if self.editor:
             self.editor.apply_theme()
 
@@ -340,7 +341,7 @@ def main():
         return 1
     GLib.set_prgname(ID)
     GLib.set_application_name('Ring Menu')
-    show = 'open' if '--open' in args else 'none' if '--background' in args else 'edit'
+    show = 'open' if '--open' in args else 'quit' if '--quit' in args else 'none' if '--background' in args else 'edit'
     limit = time.monotonic() + 15
     while True:
         app = App(show)
@@ -353,6 +354,8 @@ def main():
                 Gio.bus_get_sync(Gio.BusType.SESSION, None).flush_sync(None)
             return 0
         time.sleep(0.2)                  # the version before this one is still closing
+    if show == 'quit':
+        return 0
     code = app.run([sys.argv[0]])
     if app.restart_into:
         app.updates.hand_over(app.restart_into)

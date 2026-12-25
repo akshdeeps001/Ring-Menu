@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import threading
 
-from gi.repository import Gdk, Gio, GLib, Gtk
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 from . import ID, art
 from .model import Problem, Shortcut, config_folder, expand, program
@@ -49,6 +49,14 @@ def first_app(*ids):
 def default_app(kind):
     a = Gio.AppInfo.get_default_for_type(kind, False)
     return (a.get_id(), a.get_display_name()) if a and a.get_id() else None
+
+
+def file_manager():
+    """The one folders open in, unless that is a helper such as a bulk renamer."""
+    d = default_app('inode/directory')
+    if d and 'FileManager' in (app_info(d[0]).get_categories() or ''):
+        return d
+    return first_app('org.gnome.Nautilus.desktop', 'org.kde.dolphin.desktop', 'nemo.desktop', 'thunar.desktop', 'caja.desktop', 'pcmanfm.desktop', 'pcmanfm-qt.desktop', 'io.elementary.files.desktop') or d
 
 
 def run(argv, **kw):
@@ -270,6 +278,10 @@ def _look(key):
         return v
     except GLib.Error:
         return None
+
+
+def font():
+    return Pango.FontDescription.from_string(Gtk.Settings.get_default().get_property('gtk-font-name') or 'Sans').get_family() or 'Sans'
 
 
 _prefers = []

@@ -13,6 +13,10 @@ DWELL, VOLUME = 0.35, 1.2
 FRAME = 15        # milliseconds
 
 
+M = Gdk.EventMask
+EVENTS = M.BUTTON_PRESS_MASK | M.BUTTON_RELEASE_MASK | M.POINTER_MOTION_MASK | M.SCROLL_MASK | M.SMOOTH_SCROLL_MASK | M.ENTER_NOTIFY_MASK
+
+
 class Popup(Gtk.Window):
     def __init__(self, core):
         self.x11 = core.x11
@@ -29,7 +33,7 @@ class Popup(Gtk.Window):
         self.layered = False
         if not self.x11:
             self._cover()
-        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK | Gdk.EventMask.ENTER_NOTIFY_MASK)
+        self.add_events(EVENTS)
         self.ring = art.Ring(core.theme(), core.pictures.get)
         self.open, self.back, self.timer, self.at, self.scrolled = False, [], 0, None, 0.0
         for name, f in (('draw', self._draw), ('button-release-event', self._up), ('scroll-event', self._wheel), ('key-press-event', self._key), ('motion-notify-event', self._motion),
@@ -96,7 +100,7 @@ class Popup(Gtk.Window):
         if not self.keys:
             self.keys = seat.get_keyboard().grab(win, Gdk.GrabOwnership.NONE, True, Gdk.EventMask.KEY_PRESS_MASK | Gdk.EventMask.KEY_RELEASE_MASK, None, Gdk.CURRENT_TIME) == ok
         if not self.mouse:
-            self.mouse = seat.get_pointer().grab(win, Gdk.GrabOwnership.NONE, False, self.get_events() & ~Gdk.EventMask.TOUCH_MASK, None, Gdk.CURRENT_TIME) == ok
+            self.mouse = seat.get_pointer().grab(win, Gdk.GrabOwnership.NONE, False, EVENTS, None, Gdk.CURRENT_TIME) == ok
 
     # ---- Size and place ----
 

@@ -249,8 +249,6 @@ def test_mouse():
     time.sleep(0.1)
     x('key', 'Escape')
     check('Esc closes', closed(), g)
-    for mode, button in (('back', 8), ('forward', 9)):
-        pass
     t.stop()
     r.stop()
 
@@ -474,6 +472,9 @@ def test_editor():
     tree.click('push button', 'Settings')
     time.sleep(0.4)
     shot('editor-settings')
+    x('windowmove', '--sync', w, 150, 20)
+    x('windowsize', '--sync', w, 940, 1000)
+    time.sleep(0.4)
     tree.click('radio button', 'Dark')
     tree.click('radio button', 'Large')
     tree.click('radio button', 'Back button')
@@ -610,6 +611,7 @@ def test_updates():
         r = Run(config([{'name': 'A', 'target': 'main:'}], updates='ask'), app=v1, args=(), env={'TEST_SITE': url})
         first = r.p.pid
         tree = Tree()
+        x('windowsize', '--sync', wait(lambda: x('search', '--onlyvisible', '--name', '^Ring Menu$').split()[0]), 940, 1000)
         tree.click('push button', 'Settings')
         tree.click('push button', 'Check for updates')
         time.sleep(1)
