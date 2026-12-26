@@ -47,6 +47,11 @@ Typed text is stored unencrypted, so don't use it for passwords.
   To open these links, the app registers `ringmenu:` and `.ringmenu` for your Windows user when it starts.
 - **Save a backup** in Settings puts your rings, settings and icons in one zip file. **Restore a backup** brings them back and keeps what you had in another zip.
 - **Sync** keeps your rings the same on several PCs through a folder you choose, such as one in OneDrive. If two PCs change them at the same time, the newer change stays and the other is kept in a zip next to your settings.
+- **The gallery** at https://ring-menu.vercel.app/rings/ has rings to add with one click. **Rings from the gallery** in the editor opens it.
+
+## Feedback
+
+**Send feedback** in Settings and in the tray menu opens a form on the website. It fills in your version of Ring Menu and Windows, shows you that, and sends nothing until you press Send.
 
 ## Updates
 

@@ -1,0 +1,8 @@
+{
+  "name": "ring-menu-site",
+  "private": true,
+  "description": "Only for api/feedback.mjs. The pages themselves are plain files with no build step.",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
+}

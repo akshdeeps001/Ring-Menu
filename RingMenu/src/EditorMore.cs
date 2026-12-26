@@ -66,7 +66,7 @@ namespace RingMenu
             {
                 Shortcut s = x.Key;
                 bool site = s.Kind == Kind.Web;      // its icon would be fetched before the ring is even accepted
-                return new Pick { Name = s.Name == "" ? "No name" : s.Name, Detail = x.Value, IconKey = site ? null : s.IconKey, Glyph = site ? "\uE774" : s.Letters ?? s.Glyph };
+                return new Pick { Name = s.Name == "" ? "No name" : s.Name, Detail = x.Value, IconKey = site ? null : s.IconKey, Glyph = site ? "\uE774" : s.Letters != null ? new Shortcut("", s.Target).Glyph : s.Glyph };
             }).ToList();
             ShowPanel(sharePanel);
         }
@@ -123,6 +123,7 @@ namespace RingMenu
             Chips("SearchEngines", "Search", TextTool.Engines, app.Config.SearchWith, delegate(string v) { app.Config.SearchWith = v; app.Save(); });
             Chips("Languages", "Language", TextTool.Languages, app.Config.TranslateTo, delegate(string v) { app.Config.TranslateTo = v; app.Save(); });
             Find<Button>("ShowGuide").Click += delegate { ShowGuide(); };
+            Find<Button>("Feedback").Click += delegate { App.SendFeedback(); };
 
             Find<Button>("BackupSave").Click += delegate
             {

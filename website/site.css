@@ -29,6 +29,7 @@ h2 { font-size: var(--section); line-height: 0.98; }
 .hero { min-height: 100svh; display: grid; overflow: clip; --back: radial-gradient(90vmax 70vmax at 74% 46%, color-mix(in oklab, var(--accent) 27%, #0d0f13), var(--night) 72%); }
 .bar { position: absolute !important; inset: 0 0 auto; z-index: 3 !important; display: flex; justify-content: space-between; align-items: center; padding: 26px var(--gutter); }
 .bar a { text-decoration: none; font-weight: 600; }
+.bar nav { display: flex; gap: clamp(20px, 2.4vw, 38px); }
 .bar a:not(.wordmark):hover { color: var(--accent); }
 .wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.25rem; letter-spacing: -0.03em; }
 .wordmark svg { transition: transform 700ms var(--ease-out); } .wordmark:hover svg { transform: rotate(180deg); }
@@ -50,6 +51,8 @@ h2 { font-size: var(--section); line-height: 0.98; }
 .hint svg { width: 22px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .hint .wheel { fill: var(--accent); stroke: none; animation: press 2.6s 2s ease-in-out infinite; }
 @keyframes press { 0%, 55%, 100% { opacity: 1; transform: none; } 20%, 42% { opacity: 0.45; transform: translateY(1.5px); } }
+/* Filled in by downloads.js; its height is kept so nothing moves when the number arrives. */
+.downloads { margin-top: 26px; min-height: 1.6em; color: var(--color-ink-2); opacity: 0; transition: opacity 500ms var(--ease-out); } .downloads.known { opacity: 1; }
 @media (hover: hover) and (pointer: fine) and (min-width: 60.01rem) { .hint { display: flex; } }
 
 /* The film leans back until you reach it, with the ring turning behind it. */
@@ -102,6 +105,7 @@ kbd { display: inline-grid; place-items: center; min-width: 50px; height: 48px; 
 @keyframes tap { 45% { transform: translateY(6px) scale(0.96); } }
 .apps .spot { width: min(100%, 74svh); justify-self: center; }
 .names { padding-bottom: 34px; display: grid; gap: 14px; }
+.names a { color: var(--color-ink); }
 .names p { padding-inline: var(--gutter); color: var(--color-ink-2); max-width: none; }
 .belt { overflow: clip; white-space: nowrap; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.03em; }
 .belt ul { display: inline-flex; gap: 44px; margin: 0; padding: 0 44px 0 0; list-style: none; animation: belt 70s linear infinite; } .names:hover .belt ul { animation-play-state: paused; }

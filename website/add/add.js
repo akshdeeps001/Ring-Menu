@@ -1,20 +1,8 @@
 // Shows the ring that is packed into the link after the #, and hands it to the app. Nothing in it is trusted: it only ever becomes plain text.
 (() => {
   const $ = (id) => document.getElementById(id), MAX = 256 * 1024, NS = 'http://www.w3.org/2000/svg';
-  const fills = { recent: ['Lists your recent files', 'recent'], windows: ['Lists your open windows', 'windows'], main: ['Opens your main ring', 'home'], clipboard: ['Lists what you copied', 'copy'], layouts: ['Puts the window in a half, a corner or full screen', 'grid'],
-    setups: ['Brings back a saved window setup', 'grid'], selection: ['Searches, translates or changes the text you selected', 'search'], music: ['Shows what is playing, with controls', 'volume'], timers: ['Starts a timer', 'recent'],
-    layout: ['Moves the window in front', 'grid'], select: ['Uses the text you selected', 'search'], action: ['Does something in Windows, such as volume or lock', 'windows'], ring: ['Opens another ring', 'ring'], multi: ['Opens several at once', 'layers'] };
+  const { about, face, lines } = Look;
   const cut = (s, max) => String(s ?? '').slice(0, max);
-  function about(s) {
-    const t = cut(s.target, 5000), at = t.indexOf(':'), kind = t.slice(0, at).toLowerCase(), rest = t.slice(at + 1);
-    if (kind === 'keys') return ['Presses ' + rest.trim().split(/\s+/).map((k) => k.replace(/\+(?=.)/g, ' + ')).join(', then '), 'keyboard'];
-    if (kind === 'text') return ['Types “' + rest + '”', 'text'];
-    if (kind === 'timer') return ['Starts a timer of ' + rest + ' minutes', 'recent'];
-    if (Object.hasOwn(fills, kind)) return fills[kind];
-    if (/^https?:/i.test(t)) return ['Opens ' + t, 'globe'];
-    if (/^shell:appsfolder/i.test(t)) return ['Opens an app', 'windows'];
-    return ['Opens ' + t, /^shell:/i.test(t) ? 'folder' : 'windows'];
-  }
   async function unpack(code) {
     if (!/^[A-Za-z0-9_-]{4,4000}$/.test(code)) throw new Error('not a ring');
     const bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -38,13 +26,13 @@
     const svg = $('ring'), n = shortcuts.length; svg.replaceChildren();
     if (n) shortcuts.forEach((s, i) => {
       const g = item('g', '', svg), m = Ring.mid(i, n), p = item('path', 'slice', g);
-      if (n === 1) { p.setAttribute('d', 'M0-236A236 236 0 1 1 0 236A236 236 0 1 1 0-236ZM0-96A96 96 0 1 0 0 96A96 96 0 1 0 0-96Z'); p.setAttribute('fill-rule', 'evenodd'); } else p.setAttribute('d', Ring.slice(0, 0, i, n, 236, 96));
-      const mark = item('path', 'mark', g); mark.setAttribute('d', Ring.icons[about(s)[1]]); mark.setAttribute('transform', `translate(${166 * Math.cos(m)} ${166 * Math.sin(m)}) scale(1.7) translate(-12 -12)`);
+      if (n === 1) { p.setAttribute('d', 'M0-222A222 222 0 1 1 0 222A222 222 0 1 1 0-222ZM0-112A112 112 0 1 0 0 112A112 112 0 1 0 0-112Z'); p.setAttribute('fill-rule', 'evenodd'); } else p.setAttribute('d', Ring.slice(0, 0, i, n, 236, 98, 14, 9));
+      const f = face(s), x = 166 * Math.cos(m), y = 166 * Math.sin(m), mark = item(f.letters ? 'text' : 'path', f.letters ? 'letters' : 'mark', g);
+      if (f.letters) { mark.textContent = f.letters; mark.setAttribute('x', x); mark.setAttribute('y', y + 9); } else { mark.setAttribute('d', f.path); mark.setAttribute('transform', `translate(${x} ${y}) scale(${n > 10 ? 1.35 : 1.6}) translate(-12 -12)`); }
       const on = (yes) => { g.classList.toggle('on', yes); rows[i].classList.toggle('on', yes); };
       for (const e of [g, rows[i]]) { e.addEventListener('pointerenter', () => on(true)); e.addEventListener('pointerleave', () => on(false)); }
     });
-    const lines = []; for (const w of name.split(/\s+/)) { const last = lines.length - 1; if (last >= 0 && (lines[last] + ' ' + w).length <= 14) lines[last] += ' ' + w; else lines.push(cut(w, 14)); }
-    lines.slice(0, 3).forEach((l, i, a) => { const t = item('text', '', svg); t.setAttribute('y', 6 + (i - (a.length - 1) / 2) * 23); t.textContent = l; });
+    lines(name).forEach((l, i, a) => { const t = item('text', '', svg); t.setAttribute('y', 6 + (i - (a.length - 1) / 2) * 23); t.textContent = l; });
   }
   const say = (id, text) => { $(id).textContent = text; $(id).hidden = false; };
   async function open() {
@@ -55,7 +43,7 @@
     }
     const name = cut(ring.name, 60).trim() || 'A shared ring', shortcuts = usable(ring.shortcuts);
     $('title').textContent = name; document.title = name + ', a ring for Ring Menu';
-    say('lead', ring.app ? 'A ring someone shared with you. It opens while its app is in front.' : 'A ring someone shared with you. It becomes a slice on your own ring.');
+    say('lead', ring.app ? 'This ring opens while its app is in front. Here is everything it does.' : 'This ring becomes a slice on your own ring. Here is everything it does.');
     draw(shortcuts, list($('slices'), ring.shortcuts, 0), name); $('safe').hidden = $('actions').hidden = false;
     const windows = /Windows/.test(navigator.userAgent); $('add').hidden = !windows; $('add').href = 'ringmenu:' + code; $('copy').hidden = windows;
     if (!windows) say('help', 'Shared rings need Ring Menu on Windows. Send yourself this link and open it on that PC.');

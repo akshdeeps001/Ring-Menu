@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send feedback about Ring Menu</title>
+<meta name="description" content="Tell the maker of Ring Menu what broke, what is missing, or send a ring for the gallery.">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="/media/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/feedback/feedback.css">
+</head>
+<body class="tell">
+<header class="bar"><a class="wordmark" href="/"><img src="/media/icon.svg" width="30" height="30" alt="">Ring Menu</a><a href="/rings/">Rings</a></header>
+<main class="wrap">
+  <div>
+    <h1>What should be better?</h1>
+    <p class="lead">Your message goes to the person who makes Ring Menu. No account needed.</p>
+  </div>
+  <form id="form" novalidate>
+    <fieldset><legend>What is it about?</legend>
+      <div class="kinds">
+        <label><input type="radio" name="kind" value="problem"><span>Something broke</span></label>
+        <label><input type="radio" name="kind" value="idea" checked><span>An idea</span></label>
+        <label><input type="radio" name="kind" value="ring"><span>A ring for the gallery</span></label>
+        <label><input type="radio" name="kind" value="other"><span>Something else</span></label>
+      </div>
+    </fieldset>
+    <div class="field" id="ringfield" hidden><label for="ring">Link to your ring</label><input id="ring" name="ring" type="url" autocomplete="off" maxlength="2100" aria-describedby="ringhelp"><p id="ringhelp">In Ring Menu, choose Share, then Copy link. Anyone will be able to see and add it, so check it for private text first.</p></div>
+    <div class="field"><label for="message" id="ask">What would you like?</label><textarea id="message" name="message" rows="6" maxlength="4000"></textarea></div>
+    <div class="field"><label for="contact">Where to reach you, if you’d like an answer</label><input id="contact" name="contact" autocomplete="email" maxlength="200" placeholder="Optional"></div>
+    <div class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="sent" id="about" hidden></p>
+    <p class="state" id="state" role="status"></p>
+    <button class="key key--main" id="send">Send feedback</button>
+    <noscript><p>This form needs JavaScript.</p></noscript>
+  </form>
+  <div class="done" id="done" tabindex="-1" hidden><h2>Thanks, it’s on its way</h2><p class="lead" id="after"></p><div class="actions"><a class="key" href="/rings/">Browse rings</a><button type="button" class="key" id="again">Send another</button></div></div>
+</main>
+<script src="/feedback/feedback.js"></script>
+</body>
+</html>

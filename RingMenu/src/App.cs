@@ -12,7 +12,7 @@ using WF = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ring Menu")]
 [assembly: AssemblyProduct("Ring Menu")]
-[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace RingMenu
@@ -236,6 +236,7 @@ namespace RingMenu
             WF.ToolStripMenuItem update = new WF.ToolStripMenuItem();
             update.Click += delegate { ShowSettings("Updates"); if (Updates.Found == null) Updates.Check(true); };
             menu.Items.Add(update);
+            menu.Items.Add("Send feedback", null, delegate { SendFeedback(); });
             menu.Items.Add(new WF.ToolStripSeparator());
             menu.Items.Add("Quit", null, delegate { Quit(); });
             menu.Opening += delegate { auto.Checked = StartsWithWindows; update.Text = Updates.Found == null ? "Check for updates" : "Update to version " + Updates.Found.Version; };
@@ -245,6 +246,21 @@ namespace RingMenu
             tray.Visible = true;
             UpdateTrayText();
         }
+        // ---- The site's pages ----
+
+        /// Opens the form in the browser. The version travels after the #, where the person can see it before sending anything.
+        public static void SendFeedback()
+        {
+            Version w = Environment.OSVersion.Version;
+            OpenPage("feedback/#v=" + Updater.Short(Updater.Current) + "&os=" + Uri.EscapeDataString("Windows " + (w.Build >= 22000 ? "11" : "10") + " (" + w.Build + ")"));
+        }
+        public static void OpenGallery() { OpenPage("rings/"); }
+        static void OpenPage(string page)
+        {
+            try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Updater.Site + page) { UseShellExecute = true })) { } }
+            catch (Exception ex) { MessageBox.Show("Your browser couldn't be opened. " + ex.Message, "Ring Menu"); }
+        }
+
         void UpdateTrayText() { if (tray != null) tray.Text = "Ring Menu (" + (Timers.Soonest ?? Config.HotkeyText) + ")"; }
         public void Notify(string text) { Notify(text, null); }
         public void Notify(string text, Action click) { balloonClick = click; tray.ShowBalloonTip(5000, "Ring Menu", text, WF.ToolTipIcon.None); }

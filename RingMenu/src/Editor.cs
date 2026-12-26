@@ -368,9 +368,11 @@ namespace RingMenu
         {
             return new Pick { Name = name, Detail = detail, Glyph = new Shortcut("", target).Glyph, Chosen = delegate { Add(new Shortcut(name, target)); } };
         }
+        Pick Gallery() { return new Pick { Name = "Rings from the gallery", Detail = "Opens the website", Glyph = "\uE774", Chosen = delegate { App.OpenGallery(); } }; }
         IEnumerable<Pick> Kinds()
         {
             yield return NewKind("New ring", "Opens another ring", Shortcut.RingTarget);
+            yield return Gallery();
             yield return NewKind("Open together", "Opens several at once", Shortcut.MultiTarget);
             yield return NewKind("Press keys", "Such as Ctrl + C", Shortcut.KeysPrefix);
             yield return NewKind("Type text", "Such as a common reply", Shortcut.TextPrefix);
@@ -402,6 +404,7 @@ namespace RingMenu
                     ShowRing();
                     ChooseApp();
                 } };
+            yield return Gallery();
             foreach (ReadyRing x in ready)
             {
                 ReadyRing r = x;

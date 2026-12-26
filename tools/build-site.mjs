@@ -1,5 +1,5 @@
 // node tools/build-site.mjs   writes website/index.html. Run it again whenever the exe changes: the page prints its size and SHA-256.
-import fs from 'node:fs'; import '../website/ring.js'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import '../website/ring.js'; import { groups } from './rings.mjs'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const shot = fs.readFileSync(new URL('../website/media/settings.png', import.meta.url)), version = JSON.parse(fs.readFileSync(new URL('../website/update.json', import.meta.url), 'utf8')).version;
 const linux = JSON.parse(fs.readFileSync(new URL('../website/update-linux.json', import.meta.url), 'utf8')); // tools/release-linux.mjs writes it
 const R = globalThis.Ring, root = fileURLToPath(new URL('../website/', import.meta.url)), SITE = 'https://ring-menu.vercel.app/', GET = 'https://github.com/akshdeeps001/Ring-Menu/releases/latest/download/RingMenu.exe', // GitHub counts these; installed copies update from the site
@@ -19,6 +19,7 @@ const spot = (name, inside = '') => `<div class="spot" data-spot="${name}" aria-
 // The six apps the page stops at. Order, colours and slices match stage.js; the keys are the ones the app's ready-made rings press.
 const apps = [['Browsers', '#ffb52e', 'Find on page', ['Ctrl', 'F']], ['Excel', '#1fbf6b', 'Sum', ['Alt', '=']], ['AutoCAD', '#ff4b3e', 'Circle', ['CIRCLE', 'Enter']], ['VS Code', '#2aa8ff', 'Terminal', ['Ctrl', '`']], ['After Effects', '#a07bff', 'Easy ease', ['F9']], ['Premiere Pro', '#e06bff', 'Cut here', ['Ctrl', 'K']]];
 const ready = [...fs.readFileSync(new URL('../RingMenu/src/ReadyRings.cs', import.meta.url), 'utf8').matchAll(/^\s+R\("([^"]*)"/gm)].map((m) => m[1]);
+const more = groups.reduce((n, g) => n + g[2].length, 0);
 const belt = (hide) => `<ul${hide ? ' aria-hidden="true"' : ''}>${ready.map((n) => `<li>${n}</li>`).join('')}</ul>`;
 const paints = [['Gold', '#fcba3c'], ['Red', '#E5484D'], ['Orange', '#F76B15'], ['Green', '#30A46C'], ['Teal', '#0E9AA7'], ['Blue', '#3E63DD'], ['Purple', '#8E4EC6'], ['Pink', '#D6409F']];
 const html = `<!DOCTYPE html>
@@ -48,12 +49,13 @@ const html = `<!DOCTYPE html>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
 <header class="scene hero" id="top">
-  <div class="bar"><a class="wordmark" href="#top">${mark(30)}Ring Menu</a><a href="#download">Download</a></div>
+  <div class="bar"><a class="wordmark" href="#top">${mark(30)}Ring Menu</a><nav><a href="rings/">Rings</a><a href="#download">Download</a></nav></div>
   <div class="wrap">
     <div>
       <h1 aria-label="Open anything, right at your pointer"><span aria-hidden="true">${letters('Open anything, right at your pointer')}</span></h1>
       <p class="lead">Hold the middle mouse button, point at a shortcut, let go. Free for Windows and Linux.</p>
       <div class="actions"><a class="key key--main" id="get" href="${GET}">Download for Windows</a><a class="key" href="#film">Watch the film</a></div>
+      <p class="downloads" id="downloads"></p>
     </div>
     ${spot('hero', `<noscript>${mark(420)}</noscript>`)}
   </div>
@@ -105,7 +107,7 @@ const html = `<!DOCTYPE html>
       </div>
       ${spot('apps')}
     </div>
-    <div class="names"><p>${ready.length} ready-made rings come with it.</p><div class="belt">${belt()}${belt(true)}</div></div>
+    <div class="names"><p>${ready.length} ready-made rings come with it. <a href="rings/">Browse ${more} more to add</a></p><div class="belt">${belt()}${belt(true)}</div></div>
   </div>
 </section>
 
@@ -176,7 +178,7 @@ const html = `<!DOCTYPE html>
 </section>
 </main>
 
-<footer><p class="wrap">An independent app for Windows and Linux, not made by or connected with Microsoft, Autodesk, Adobe or any other company named here. App names are trademarks of their owners.</p></footer>
+<footer><p class="wrap">An independent app for Windows and Linux, not made by or connected with Microsoft, Autodesk, Adobe or any other company named here. App names are trademarks of their owners. <a href="feedback/">Send feedback</a></p></footer>
 <canvas id="anywhere" aria-hidden="true" hidden></canvas>
 <script src="ring.js"></script>
 <script src="engine.js"></script>
@@ -184,6 +186,7 @@ const html = `<!DOCTYPE html>
 <script src="stage.js"></script>
 <script src="site.js"></script>
 <script src="page.js"></script>
+<script src="downloads.js"></script>
 </body>
 </html>
 `;

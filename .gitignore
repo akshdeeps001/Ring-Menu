@@ -9,6 +9,9 @@ RingMenu/RingMenu.exe.old
 RingMenu/RingMenu.exe.new
 *.pem
 
+# Fetched by Vercel when it publishes the site
+node_modules/
+
 # Built by tools/build-linux.mjs
 linux/ring-menu
 __pycache__/
