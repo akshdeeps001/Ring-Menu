@@ -240,7 +240,11 @@ namespace RingMenu
             if (!held())
             {
                 held = null;
-                if ((time - openedAt).TotalMilliseconds > minHold && view.Hot >= 0) Choose(view.Hot, true, false);
+                if ((time - openedAt).TotalMilliseconds <= minHold) return;
+                if (view.Hot >= 0) Choose(view.Hot, true, false);
+                // The middle button only ever opens the ring by being held, so letting go of it without a choice puts the ring away.
+                // A ring that was opened by resting on a slice stays, to click in, and so does an empty one, which says how to fill it.
+                else if (minHold == 0 && back.Count == 0 && view.Items.Count > 0) CloseRing(true);
             }
             else if (view.Hot >= 0 && view.Items[view.Hot].OpensRing && (time - hotSince).TotalMilliseconds > DwellMs) Enter(view.Items[view.Hot], true);
         }

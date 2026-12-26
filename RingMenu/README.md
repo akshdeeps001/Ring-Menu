@@ -6,7 +6,7 @@ Run `RingMenu.exe`. It lives in the system tray.
 
 ## Using it
 
-- **Hold the middle mouse button**, point towards a slice, and let go. Quick middle clicks and drags still go to your other apps.
+- **Hold the middle mouse button**, point towards a slice, and let go. Let go in the middle and the ring disappears. Quick middle clicks and drags still go to your other apps.
 - **Tap Alt + Q**, then click a slice. Holding Alt + Q works like holding the button.
 - A slice with a short bar on its edge opens another ring. While holding, rest on it for a moment. The middle takes you back.
 - Scroll while the ring is open to change the volume.

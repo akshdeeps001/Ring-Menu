@@ -27,6 +27,7 @@ Not sure which you have? Settings in the app tells you when it is Wayland, or ru
 
 Hold the middle mouse button, point, let go. Or tap Alt + Q and click. Everything else is in [the Windows guide](../RingMenu/README.md) and works the same, except:
 
+- Letting go in the middle leaves the ring open. Click its middle or press Esc to close it.
 - The clipboard, emoji and dictation actions are Windows only.
 - An app ring's `app` in `shortcuts.json` is a window class or program name, such as `"firefox;librewolf"`. Icons can be `line:save` or `letters:PL`; the `glyph:` codes from Windows rings work too.
 - No tray icon on your desktop? Start Ring Menu from the app menu to edit your ring. GNOME needs its AppIndicator extension to show one; Ubuntu has it.

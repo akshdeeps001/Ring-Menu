@@ -264,7 +264,7 @@ namespace RingMenu
             else if (n == 2)
             {
                 title = "Point at a slice, then let go";
-                text = "You only need to move a little in its direction. If you opened the ring with a quick press, click the slice instead.\n\nThis is practice, so nothing opens yet.";
+                text = "You only need to move a little in its direction. If you opened the ring with a quick press, click the slice instead. If you let go in the middle, the ring closes: just open it again.\n\nThis is practice, so nothing opens yet.";
             }
             else if (n == 3)
             {

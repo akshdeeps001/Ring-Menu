@@ -1,10 +1,11 @@
 {
   "version": "2.5",
-  "size": 261120,
-  "sha256": "11ea04733cc387ff5c39ec576e4458550b05976ea2acead922f807c2e51d4957",
+  "size": 261632,
+  "sha256": "087c107ed0f36de93c96aef5005c37d77580c52ab5678948a22466353bd1aedc",
   "notes": [
+    "The ring disappears when you let go of the middle button without choosing",
     "Browse and add rings from the new gallery",
     "Send feedback from Settings or the tray menu"
   ],
-  "signature": "LU6+xhxEmgJhF1w2JguTqvZieaRg5KxYII3CB2TqcgX1Pq7eJIZkXrYIFtRFNh7C2ukZee0Z311DdxskjwTaQqk3KWRDIdPlN+Ry+bNCJtE9AIbQfUQgdgGDiHB01zsIqZOd/NWakhWc3V5dXLe+NIrxWULJxLIHmJbUTmVtb8emcubFfpXKm/bTklrEoHeljvfnPKcKoa9YJVuR7K0gfA3q7Egfc70ccIxwlo2hXaRGrFtaGGRRtEW4ICquL/xwStIoIvcjsQrVYgZ6Nl3MSORHGBqV1/t0ranUGF5xlguSBv/tutldNfwqD5gAOHw5C5o1+2eQdKmvjobGnMlNOyocvw5f1BjJK+FlKVpXuAXMSBeUL9A9xBhGBRW5m2xbLSztBKT+j4TbGU25+cfvPsilcEiIuayByNQe1OWFkyQymJ/efOjAATcpzLsWBDgS5CAhAROuuYkKv4ewtUOLyQ+Q8f5TrWrpbzECTfl6tJNoVSnIWVhDiibCC3Lk872z"
+  "signature": "r+xePvEb1UMlP/lKrgh/QV8/DQ6N5V6OGU/NQyra4B3YOIpbEr7t+r+72wyPDKemx+q40ejSDM6RxoHVCJtj/YdigD5dgY8SmB4Hl01m57DA9LfGPULGTIdQp9oVCpq4FKhbJfByWl9xMJqGH/QJpNbrXKxL/5E6poNgkrmH85ZpbmCDlA8W6KTToHMEXQrXAcK92re7DKWCcYiipqgOzf6Yms58+WZLwUKvmLsnulSKpyFdiFD2CUCc8dqISSnBnO/8TP+zh01kPBYUOKYUwg6FIEhQKet3OW7G66dDvzQCPdfPsOSj7vobWOztOfUILk9vSAW6yIingc0WASbJQNg2Tjmey6cxTi5JhNV9ibZPojQBpebQEF1L3kVcBUVegiIPSIBbto4RZ4vOgIL8WLpKCuU7/9+hL6t5862HyeB3Vh++1B9GKxcKRcpONctONljXAwxgR4NCwQxxFPKuc7hdDgCRRrb6rKHfrE7oYM0Gi5ss8nKmdX1VU5Um8A7u"
 }
